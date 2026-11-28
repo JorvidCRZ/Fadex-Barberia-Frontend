@@ -1,12 +1,12 @@
 <p-toast position="top-right" />
 
-<div class="flex flex-col gap-6 mt-5">
+<div class="container-main mt-5 flex flex-col gap-6">
   <app-page-header titulo="Configuración" [icono]="icono" subtitulo="Administra los datos de la empresa y sus páginas legales" />
 
   <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" class="flex flex-col gap-6">
 
     <!-- Datos de la empresa -->
-    <section class="rounded-xl border border-ui-border bg-ui-card p-5 shadow-sm md:p-6" aria-labelledby="company-heading">
+    <section class="rounded-2xl border border-ui-border bg-ui-card p-5 shadow-card md:p-6" aria-labelledby="company-heading">
       <h2 id="company-heading" class="m-0 mb-6 flex items-center gap-2 text-base font-semibold text-text-primary">
         <i class="pi pi-building text-brand-gold" aria-hidden="true"></i>Datos de la empresa
       </h2>
@@ -70,7 +70,7 @@
     </section>
 
     <!-- Páginas legales -->
-    <section class="rounded-xl border border-ui-border bg-ui-card p-5 shadow-sm md:p-6" aria-labelledby="legal-heading">
+    <section class="rounded-2xl border border-ui-border bg-ui-card p-5 shadow-card md:p-6" aria-labelledby="legal-heading">
       <h2 id="legal-heading" class="m-0 mb-1 flex items-center gap-2 text-base font-semibold text-text-primary">
         <i class="pi pi-file-edit text-brand-gold" aria-hidden="true"></i>Páginas legales
       </h2>
@@ -79,27 +79,39 @@
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div class="part-form">
           <label for="terms">Términos y condiciones</label>
-          <textarea pTextarea id="terms" class="textarea-base" rows="7" fluid formControlName="termsAndConditions"
-            placeholder="Escribe los términos y condiciones de la empresa..."></textarea>
+          <p-editor
+            id="terms"
+            formControlName="termsAndConditions"
+            [style]="{ height: '220px' }"
+            placeholder="Escribe los términos y condiciones de la empresa..."
+          />
         </div>
 
         <div class="part-form">
           <label for="privacy">Política de privacidad</label>
-          <textarea pTextarea id="privacy" class="textarea-base" rows="7" fluid formControlName="privacyPolicy"
-            placeholder="Escribe la política de privacidad..."></textarea>
+          <p-editor
+            id="privacy"
+            formControlName="privacyPolicy"
+            [style]="{ height: '220px' }"
+            placeholder="Escribe la política de privacidad..."
+          />
         </div>
 
         <div class="part-form md:col-span-2">
           <label for="returns">Política de devoluciones</label>
-          <textarea pTextarea id="returns" class="textarea-base" rows="7" fluid formControlName="returnsPolicy"
-            placeholder="Escribe la política de devoluciones..."></textarea>
+          <p-editor
+            id="returns"
+            formControlName="returnsPolicy"
+            [style]="{ height: '220px' }"
+            placeholder="Escribe la política de devoluciones..."
+          />
         </div>
       </div>
     </section>
 
     <footer class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p class="m-0 text-xs text-text-subtle">Los cambios se guardan en este navegador y se aplican a las páginas públicas de este dispositivo.</p>
-      <app-button variant="submit" type="submit" icon="save" label="Guardar cambios" [fullWidth]="true" class="sm:w-auto" />
+      <app-button variant="submit" type="submit" icon="save" label="Guardar cambios" styleClass="w-full sm:w-auto" />
     </footer>
   </form>
 </div>

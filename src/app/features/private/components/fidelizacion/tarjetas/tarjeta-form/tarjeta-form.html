@@ -1,5 +1,5 @@
 @if (tarjetaForm) {
-<form [formGroup]="tarjetaForm" class="flex flex-col gap-6 p-2 m-10">
+<form [formGroup]="tarjetaForm" class="flex flex-col gap-6 p-2">
     <div class="part-form">
         <label for="clienteId">Cliente *</label>
         <p-select [options]="clientes" formControlName="clienteId" optionLabel="nombreCompleto" optionValue="id" inputId="clienteId" placeholder="Selecciona un cliente" [filter]="true" filterBy="nombreCompleto" />
@@ -17,8 +17,8 @@
     </div>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-        <button pButton label="Guardar" class="boton-submit w-full sm:w-auto" type="button" (click)="onGuardar()"></button>
-        <button pButton label="Cancelar" class="boton-cancel w-full sm:w-auto" type="button" (click)="onCancelar()"></button>
+        <app-button variant="submit" label="Guardar" styleClass="w-full sm:w-auto" (clicked)="onGuardar()" />
+        <app-button variant="cancel" label="Cancelar" styleClass="w-full sm:w-auto" (clicked)="onCancelar()" />
     </div>
 </form>
 }

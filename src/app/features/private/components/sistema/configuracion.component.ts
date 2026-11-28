@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
+import { EditorModule } from 'primeng/editor';
 import { ToastModule } from 'primeng/toast';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonComponent } from '@/app/shared/components/button/button.component';
@@ -45,7 +46,7 @@ function isConfiguracionEmpresaLocal(value: unknown): value is ConfiguracionEmpr
   selector: 'app-configuracion',
   standalone: true,
   imports: [
-    ReactiveFormsModule, ToastModule, InputTextModule, TextareaModule, MessageModule,
+    ReactiveFormsModule, ToastModule, InputTextModule, TextareaModule, EditorModule, MessageModule,
     ButtonComponent, PageHeaderComponent,
   ],
   templateUrl: './configuracion.html',

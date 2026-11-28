@@ -6,7 +6,7 @@
             <p-message severity="error" variant="simple" size="small">Seleccione una categoría</p-message>
         }
         @if (configuracion) {
-            <span class="text-text-tertiary text-sm">La categoría no se puede cambiar una vez creada la configuración.</span>
+            <span class="text-text-muted text-sm">La categoría no se puede cambiar una vez creada la configuración.</span>
         }
     </div>
 
@@ -50,7 +50,7 @@
     </div>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-        <button pButton label="Guardar" class="boton-submit w-full sm:w-auto" type="button" (click)="onGuardar()"></button>
-        <button pButton label="Cancelar" class="boton-cancel w-full sm:w-auto" type="button"(click)="onCancelar()"></button>
+        <app-button variant="submit" label="Guardar" styleClass="w-full sm:w-auto" (clicked)="onGuardar()" />
+        <app-button variant="cancel" label="Cancelar" styleClass="w-full sm:w-auto" (clicked)="onCancelar()" />
     </div>
 </form>

@@ -1,15 +1,12 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { ConfiguracionFormComponent } from './configuracion-form/configuracion-form.component';
 import { ConfiguracionTableComponent } from './configuracion-table/configuracion-table.component';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { CategoriaService } from '@/app/core/services/catalogos/categoria.service';
 import { SearchBarComponent } from '@/app/shared/components/search-bar/search-bar.component';
-import { DialogHeaderComponent } from '@/app/shared/components/dialog-header/dialog-header.component';
 import { ConfiguracionResponse, ConfiguracionRequest, ConfiguracionFiltro, ConfiguracionPatchRequest } from '@/app/core/models/ruleta/ruleta-configuracion.model';
 import { Categoria, CategoriaTipo } from '@/app/core/models/catalogos/categorias.model';
 import { FILTROS_CONFIGURACION } from '@/app/core/config/filtros.config';
@@ -19,14 +16,14 @@ import { RuletaResponse } from '@/app/core/models/ruleta/ruleta.model';
 import { buildCategoryTree } from '@/app/shared/utils/buildCategoryTree.component';
 import { ConfiguracionService } from '@/app/core/services/fidelizacion/configuracion.service';
 import { of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
 @Component({
   selector: 'app-ruleta-configuraciones',
-  imports: [ConfiguracionFormComponent, ConfiguracionTableComponent, DialogModule, ButtonModule,
-    CommonModule, FormsModule, SearchBarComponent, DialogHeaderComponent, FiltrosComponent],
+  imports: [ConfiguracionFormComponent, ConfiguracionTableComponent,
+    CommonModule, FormsModule, SearchBarComponent, FiltrosComponent, ButtonComponent, ModalComponent],
   templateUrl: './ruleta-configuraciones.html',
-  styleUrl: './ruleta-configuraciones.scss',
 })
 export class RuletaConfiguracionesComponent implements OnInit {
 

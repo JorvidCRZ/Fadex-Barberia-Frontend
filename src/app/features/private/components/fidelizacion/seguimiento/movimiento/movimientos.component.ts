@@ -1,12 +1,9 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { FidelizacionMovimientoService } from '@/app/core/services/fidelizacion/movimiento.service';
 import { Movimiento, MovimientoFiltro, MovimientoRequest, Origen } from '@/app/core/models/fidelizacion/movimiento.model';
-import { DialogHeaderComponent } from '@/app/shared/components/dialog-header/dialog-header.component';
 import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.component';
 import { FILTROS_MOVIMIENTO } from '@/app/core/config/filtros.config';
 import { MovimientoTableComponent } from './movimiento-table/movimiento-table.component';
@@ -14,11 +11,14 @@ import { MovimientoFormComponent } from './movimiento-form/movimiento-form.compo
 import { ClienteService } from '@/app/core/services/gestion/cliente.service';
 import { FidelizacionTarjetaService } from '@/app/core/services/fidelizacion/tarjeta.service';
 import { of } from 'rxjs';
+import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
 @Component({
     selector: 'app-movimientos-admin',
     standalone: true,
-    imports: [CommonModule, ButtonModule, DialogModule, DialogHeaderComponent, FiltrosComponent, MovimientoTableComponent, MovimientoFormComponent],
+    imports: [CommonModule, FiltrosComponent, MovimientoTableComponent, MovimientoFormComponent, PageHeaderComponent, ButtonComponent, ModalComponent],
     templateUrl: './movimientos.html',
 })
 export class MovimientosAdminComponent implements OnInit {

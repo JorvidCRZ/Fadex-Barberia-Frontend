@@ -1,7 +1,5 @@
-import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
 import { TreeNode } from 'primeng/api';
 import { ImageModule } from 'primeng/image';
 import { MessageModule } from 'primeng/message';
@@ -18,13 +16,14 @@ import { ImageUploadService } from '@/app/core/services/common/imageUpload.servi
 import { campoInvalido, marcarFormulario } from '@/app/shared/utils/form-utils.component';
 import { ButtonComponent } from '@/app/shared/components/button/button.component';
 import { SafeImageUrlPipe } from '@/app/shared/pipes/safe-image-url.pipe';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-producto-form',
   standalone: true,
   imports: [
     ReactiveFormsModule, InputTextModule, TextareaModule, CheckboxModule, TreeSelectModule,
-    InputNumberModule, MessageModule, ImageModule, FileUploadModule, ButtonComponent, SafeImageUrlPipe
+    InputNumberModule, MessageModule, ImageModule, FileUploadModule, ButtonComponent, SafeImageUrlPipe, TooltipModule
   ],
   templateUrl: './producto-form.html'
 })
@@ -38,7 +37,6 @@ export class ProductoFormComponent implements OnChanges, OnInit {
   @Input() resetTrigger = 0;
 
   private cd = inject(ChangeDetectorRef);
-  private destroyRef = inject(DestroyRef);
   private fb: FormBuilder = inject(FormBuilder);
   private imageService = inject(ImageUploadService);
 
@@ -150,23 +148,14 @@ export class ProductoFormComponent implements OnChanges, OnInit {
   // =====================================================
 
   private cargarImagenExistente(urls: string[]): void {
-    const requests = urls.map(url => this.imageService.obtenerImagenProtegida(url));
-    forkJoin(requests).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(blobs => {
-      this.imagenes = [];
-      blobs.forEach((blob, index) => {
-        if (!blob) return;
-        const file = new File([blob], `imagen-${index}.jpg`, { type: blob.type });
-        this.imagenes.push({
-          file,
-          preview: URL.createObjectURL(file),
-          nombre: 'Imagen actual',
-          peso: this.imageService.obtenerReadableSize(file),
-          tipo: 'existente',
-          urlOriginal: urls[index],
-        });
-      });
-      this.cd.detectChanges();
-    });
+    this.imagenes = urls.map((url, index) => ({
+      preview: url,
+      nombre: `Imagen actual ${index + 1}`,
+      peso: 'Guardada',
+      tipo: 'existente',
+      urlOriginal: url,
+    }));
+    this.cd.detectChanges();
   }
 
   onSeleccionarArchivo(event: any): void {
@@ -187,13 +176,19 @@ export class ProductoFormComponent implements OnChanges, OnInit {
 
   eliminarImagen(index: number): void {
     const img = this.imagenes[index];
-    if (img.preview) { URL.revokeObjectURL(img.preview); }
+    if (img.preview?.startsWith('blob:')) { URL.revokeObjectURL(img.preview); }
     if (img.tipo === 'existente' && img.urlOriginal) { this.imagenesEliminada.push(img.urlOriginal); }
     this.imagenes.splice(index, 1);
   }
 
+  establecerPrincipal(index: number): void {
+    if (index <= 0 || index >= this.imagenes.length) return;
+    const [imagen] = this.imagenes.splice(index, 1);
+    this.imagenes.unshift(imagen);
+  }
+
   private limpiarEstadoImagen(): void {
-    this.imagenes.forEach(img => { if (img.preview) { URL.revokeObjectURL(img.preview); } });
+    this.imagenes.forEach(img => { if (img.preview?.startsWith('blob:')) { URL.revokeObjectURL(img.preview); } });
     this.imagenes = [];
     this.imagenesEliminada = [];
     this.fileUpload?.clear();
@@ -214,7 +209,9 @@ export class ProductoFormComponent implements OnChanges, OnInit {
       marcarFormulario(this.productoForm);
       return;
     }
-    const archivos: File[] = this.imagenes.filter(img => img.file).map(img => img.file as File);
+    const archivos: File[] = this.imagenes
+      .filter(img => img.tipo === 'nueva' && img.file)
+      .map(img => img.file as File);
     const valores = this.productoForm.value;
     const data: ProductoRequest = {
       nombre: valores.nombre,

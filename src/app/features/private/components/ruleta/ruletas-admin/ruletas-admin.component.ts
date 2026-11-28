@@ -1,14 +1,11 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { RuletaService } from '@/app/core/services/ruleta/ruleta.service';
 import { RuletaItemService } from '@/app/core/services/ruleta/ruleta-item.service';
 import { RuletaResponse, RuletaRequest, RuletaFiltro, TipoRuleta } from '@/app/core/models/ruleta/ruleta.model';
 import { RuletaItemResponse, RuletaItemRequest, RuletaItemFiltro, TipoPremio } from '@/app/core/models/ruleta/ruleta-item.model';
-import { DialogHeaderComponent } from '@/app/shared/components/dialog-header/dialog-header.component';
 import { SearchBarComponent } from '@/app/shared/components/search-bar/search-bar.component';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { TabsModule } from 'primeng/tabs';
@@ -23,14 +20,20 @@ import { RuletaConfiguracionesComponent } from './ruleta-configuraciones/ruleta-
 import { FILTROS_ITEM, FILTROS_RULETA } from '@/app/core/config/filtros.config';
 import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.component';
 import { of } from 'rxjs';
+import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { ModalComponent } from '@/app/shared/components/modal/modal.component';
+import { StatsComponent } from '@/app/shared/components/stats/stats.component';
+import { StatsCard } from '@/app/core/models/common/card.model';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-ruletas-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonModule, DialogModule, RuletaPreviewComponent, TabsModule, RuletaAdminFormComponent, RuletaConfiguracionesComponent,
-    RuletaAdminTableComponent, RuletaItemFormComponent, RuletaItemTableComponent, DialogHeaderComponent, SearchBarComponent,FiltrosComponent],
+  imports: [CommonModule, FormsModule, RuletaPreviewComponent, TabsModule, RuletaAdminFormComponent, RuletaConfiguracionesComponent,
+    RuletaAdminTableComponent, RuletaItemFormComponent, RuletaItemTableComponent, SearchBarComponent, FiltrosComponent,
+    PageHeaderComponent, ButtonComponent, ModalComponent, StatsComponent, EmptyStateComponent],
   templateUrl: './ruletas-admin.html',
-  styleUrl: './ruletas-admin.scss',
 })
 export class RuletasAdminComponent implements OnInit {
 
@@ -75,6 +78,7 @@ export class RuletasAdminComponent implements OnInit {
   filtrosFields = [...FILTROS_RULETA];
   FILTROS_ITEM = [...FILTROS_ITEM];
   texto = 'Ruletas';
+  stats: StatsCard[] = [];
 
   constructor() {
     this.route.queryParams.subscribe(params => {this.activeTab = params['tab'] || 'ruletas';});
@@ -86,6 +90,7 @@ export class RuletasAdminComponent implements OnInit {
 
   onTabChange(tab: string | number | undefined): void {
     if (tab === undefined || tab === null) return;
+    this.activeTab = String(tab);
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab: String(tab) },
@@ -112,6 +117,7 @@ export class RuletasAdminComponent implements OnInit {
       next: (resp) => {
         this.ruletas = resp.data.content;
         this.totalRuletas = resp.data.totalElements;
+        this.actualizarStats();
         this.cargadoRuletas = true;
         this.cd.detectChanges();
       },
@@ -235,6 +241,7 @@ export class RuletasAdminComponent implements OnInit {
 
   seleccionarRuletaParaPremios(ruleta: RuletaResponse) {
     this.ruletaSeleccionada = ruleta;
+    this.actualizarStats();
     this.cargarItems();
   }
 
@@ -322,5 +329,15 @@ export class RuletasAdminComponent implements OnInit {
   onLimpiar() {
     this.filtroRuleta = {};
     this.cargarRuletas(0, this.rows);
+  }
+
+  private actualizarStats(): void {
+    const activas = this.mockRuletas.filter(ruleta => ruleta.activa).length;
+    this.stats = [
+      { title: 'Total ruletas', value: this.mockRuletas.length, icon: 'pi pi-refresh', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+      { title: 'Ruletas activas', value: activas, icon: 'pi pi-check-circle', accentClass: 'bg-green-500', accentTextClass: 'text-green-400', iconBgClass: 'bg-green-500/10' },
+      { title: 'Premios configurados', value: this.mockItems.length, icon: 'pi pi-gift', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+      { title: 'Ruleta seleccionada', value: this.ruletaSeleccionada?.nombre ?? 'Ninguna', icon: 'pi pi-id-card', accentClass: 'bg-blue-500', accentTextClass: 'text-blue-400', iconBgClass: 'bg-blue-500/10' },
+    ];
   }
 }

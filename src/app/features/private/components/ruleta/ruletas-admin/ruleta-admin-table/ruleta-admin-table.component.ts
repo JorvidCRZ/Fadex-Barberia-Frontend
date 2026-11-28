@@ -8,14 +8,15 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ConfirmPopoverComponent } from '@/app/shared/components/confirm-popover/confirm-popover.component';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { RuletaFiltro, RuletaResponse } from '@/app/core/models/ruleta/ruleta.model';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-ruleta-admin-table',
   standalone: true,
-  imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, TooltipModule, ToggleSwitchModule, FormsModule, StatusBadgeComponent],
+  imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, TooltipModule, ToggleSwitchModule, FormsModule, StatusBadgeComponent, ButtonComponent, EmptyStateComponent],
 
   templateUrl: './ruleta-admin-table.html',
-  styleUrl: './ruleta-admin-table.scss',
 })
 export class RuletaAdminTableComponent {
   @Output() lazyLoad = new EventEmitter<TableLazyLoadEvent>();

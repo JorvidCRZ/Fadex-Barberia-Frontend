@@ -5,11 +5,13 @@ import { ButtonModule } from 'primeng/button';
 import { ConfirmPopoverComponent } from '@/app/shared/components/confirm-popover/confirm-popover.component';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { Movimiento, Origen } from '@/app/core/models/fidelizacion/movimiento.model';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
 
 @Component({
     selector: 'app-movimiento-table',
     standalone: true,
-    imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, StatusBadgeComponent],
+    imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, StatusBadgeComponent, EmptyStateComponent, ButtonComponent],
     templateUrl: './movimiento-table.html',
 })
 export class MovimientoTableComponent {

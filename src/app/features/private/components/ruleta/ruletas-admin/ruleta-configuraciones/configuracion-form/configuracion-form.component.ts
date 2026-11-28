@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TreeNode } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { MessageModule } from 'primeng/message';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -11,12 +10,12 @@ import { ConfiguracionResponse, ConfiguracionRequest } from '@/app/core/models/r
 import { Categoria } from '@/app/core/models/catalogos/categorias.model';
 import { campoInvalido, marcarFormulario } from '@/app/shared/utils/form-utils.component';
 import { RuletaResponse } from '@/app/core/models/ruleta/ruleta.model';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
 
 @Component({
   selector: 'app-configuracion-form',
-  imports: [ReactiveFormsModule, SelectModule, CheckboxModule, TreeSelectModule, ButtonModule, MessageModule, InputNumberModule],
+  imports: [ReactiveFormsModule, SelectModule, CheckboxModule, TreeSelectModule, MessageModule, InputNumberModule, ButtonComponent],
   templateUrl: './configuracion-form.html',
-  styleUrl: './configuracion-form.scss',
 })
 export class ConfiguracionFormComponent implements OnChanges, OnInit {
   @Output() guardar = new EventEmitter<ConfiguracionRequest>();

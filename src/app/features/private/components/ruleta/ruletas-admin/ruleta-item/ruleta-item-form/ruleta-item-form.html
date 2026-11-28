@@ -40,7 +40,7 @@
               <app-premio-card [premio]="productoSeleccionado ? premioProducto! : premioSeleccionado!" [editable]="true" (editar)="mostrarSelectorProducto = true"/>
           }
           @else {
-              <p-button label="Seleccionar producto" icon="pi pi-plus" class="boton-agregar-texto" (click)="mostrarSelectorProducto = true"></p-button>
+              <app-button variant="primary" size="sm" icon="plus" label="Seleccionar producto" (clicked)="mostrarSelectorProducto = true" />
           }
       </div>
     }
@@ -52,7 +52,7 @@
             <app-premio-card [premio]="servicioSeleccionado ? premioServicio! : premioSeleccionado!" [editable]="true" (editar)="mostrarSelectorServicio = true"/>
         }
         @else {
-          <p-button label="Seleccionar servicio" icon="pi pi-plus" class="boton-agregar-texto" (click)="mostrarSelectorServicio=true"> </p-button>
+          <app-button variant="primary" size="sm" icon="plus" label="Seleccionar servicio" (clicked)="mostrarSelectorServicio=true" />
         }
       </div>
     }
@@ -89,13 +89,13 @@
           <div class="contenido-imagen mt-2">
             <p-image [src]="imagenNuevaPreview" imageClass="rounded-lg object-cover" width="80" height="80" [preview]="true"></p-image>
             <span class="text-orange-500 text-sm font-semibold">Nueva imagen</span>
-            <button type="button" class="boton-cierre" (click)="eliminarImagenSeleccionada()">✕</button>
+            <app-button variant="cierre" icon="times" tooltip="Eliminar imagen" (clicked)="eliminarImagenSeleccionada()" />
           </div>
         } @else if (imagenActualUrl && !imagenEliminada) {
           <div class="contenido-imagen mt-2">
             <p-image [src]="imagenActualUrl | safeImageUrl" imageClass="rounded-lg object-cover" width="80" height="80" [preview]="true"></p-image>
             <span class="text-green-600 text-sm font-semibold">Imagen actual</span>
-            <button type="button" class="boton-cierre" (click)="eliminarImagenSeleccionada()">✕</button>
+            <app-button variant="cierre" icon="times" tooltip="Eliminar imagen" (clicked)="eliminarImagenSeleccionada()" />
           </div>
         }
       </div>
@@ -115,25 +115,19 @@
   </div>
 
   <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-    <button pButton label="Guardar" class="boton-submit w-full sm:w-auto" type="button" (click)="onGuardar()"></button>
-    <button pButton label="Cancelar" class="boton-cancel w-full sm:w-auto" type="button" (click)="onCancelar()"></button>
+    <app-button variant="submit" label="Guardar" styleClass="w-full sm:w-auto" (clicked)="onGuardar()" />
+    <app-button variant="cancel" label="Cancelar" styleClass="w-full sm:w-auto" (clicked)="onCancelar()" />
   </div>
 </form>
 
 @if(mostrarSelectorProducto){
-  <p-dialog [(visible)]="mostrarSelectorProducto" [modal]="true" [appendTo]="'body'" [draggable]="true" [resizable]="false" [maximizable]="true" [style]="{ width: '85rem' }">
-    <ng-template pTemplate="header">
-      <app-dialog-header icono="pi pi-box" title="Seleccionar producto" mode="ver"/>
-    </ng-template>
+  <app-modal [(visible)]="mostrarSelectorProducto" titulo="Seleccionar producto" mode="ver" icono="pi-box" maxWidth="85rem">
     <app-producto-selector [productoId]="itemForm.value.productoId" (seleccionar)="seleccionarProducto($event)"/>
-  </p-dialog>
+  </app-modal>
 }
 
 @if(mostrarSelectorServicio){
-  <p-dialog [(visible)]="mostrarSelectorServicio" [modal]="true" [appendTo]="'body'" [draggable]="true" [resizable]="false" [maximizable]="true" [style]="{ width: '85rem' }">
-      <ng-template pTemplate="header">
-          <app-dialog-header icono="pi pi-sparkles" title="Seleccionar servicio" mode="ver"/>
-      </ng-template>
+  <app-modal [(visible)]="mostrarSelectorServicio" titulo="Seleccionar servicio" mode="ver" icono="pi-sparkles" maxWidth="85rem">
       <app-servicio-selector [servicioId]="itemForm.value.servicioId" (seleccionar)="seleccionarServicio($event)"/>
-  </p-dialog> 
+  </app-modal>
 }

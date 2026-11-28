@@ -7,7 +7,7 @@
         }
         <div class="flex flex-col">
             <span class="text-brand-white font-semibold">{{ recompensa.itemNombre }}</span>
-            <span class="text-text-tertiary text-sm">{{ recompensa.clienteNombre }}</span>
+            <span class="text-text-muted text-sm">{{ recompensa.clienteNombre }}</span>
         </div>
         @if (recompensa.premioMayor) {
             <i class="pi pi-star-fill text-brand-gold ml-auto" title="Premio mayor"></i>
@@ -19,10 +19,10 @@
         <span class="font-mono text-base px-3 py-2 rounded bg-brand-black border border-brand-gold-soft text-brand-gold text-center">{{ recompensa.codigoCanje }}</span>
     </div>
 
-    <p class="text-sm text-text-tertiary">Confirma que el cliente presentó este código para marcar la recompensa como canjeada.</p>
+    <p class="text-sm text-text-muted">Confirma que el cliente presentó este código para marcar la recompensa como canjeada.</p>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-        <button pButton label="Confirmar canje" class="boton-submit w-full sm:w-auto" type="button" (click)="onConfirmar()"></button>
-        <button pButton label="Cancelar" class="boton-cancel w-full sm:w-auto" type="button" (click)="onCancelar()"></button>
+        <app-button variant="submit" label="Confirmar canje" styleClass="w-full sm:w-auto" (clicked)="onConfirmar()" />
+        <app-button variant="cancel" label="Cancelar" styleClass="w-full sm:w-auto" (clicked)="onCancelar()" />
     </div>
 </div>

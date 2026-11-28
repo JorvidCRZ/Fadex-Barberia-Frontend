@@ -1,16 +1,16 @@
 import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageModule } from 'primeng/message';
 import { MovimientoRequest, Origen } from '@/app/core/models/fidelizacion/movimiento.model';
 import { campoInvalido, marcarFormulario } from '@/app/shared/utils/form-utils.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
 
 @Component({
     selector: 'app-movimiento-form',
     standalone: true,
-    imports: [ReactiveFormsModule, InputTextModule, InputNumberModule, ButtonModule, MessageModule],
+    imports: [ReactiveFormsModule, InputTextModule, InputNumberModule, MessageModule, ButtonComponent],
     templateUrl: './movimiento-form.html',
 })
 export class MovimientoFormComponent {

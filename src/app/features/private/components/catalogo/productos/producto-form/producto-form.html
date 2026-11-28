@@ -58,20 +58,36 @@
                     [chooseButtonProps]="{ severity: 'secondary' }" (onSelect)="onSeleccionarArchivo($event)" />
             </div>
 
-            @for (img of imagenes; track img; let i = $index) {
-            <div class="contenido-imagen">
-                <p-image [src]="img.tipo === 'nueva' ? img.preview : (img.urlOriginal | safeImageUrl)"
-                    imageClass="rounded-lg object-cover" width="100" height="100" [preview]="true" />
-                <div class="flex w-full flex-col text-center sm:w-auto">
-                    <span class="break-all font-medium text-text-secondary">{{ img.nombre }}</span>
-                    <span class="break-words text-sm text-text-subtle">{{ img.peso }}</span>
-                    @if (img.tipo === 'nueva') {
-                    <span class="break-words text-sm font-semibold text-warning">Nueva imagen</span>
+            @if (imagenes.length) {
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                @for (img of imagenes; track img; let i = $index) {
+                <div class="contenido-imagen !grid !grid-cols-1 !justify-items-center gap-2 rounded-xl border border-ui-border bg-ui-surface p-3">
+                    <p-image [src]="img.tipo === 'nueva' ? img.preview : (img.urlOriginal | safeImageUrl)"
+                        imageClass="size-24 rounded-lg object-cover" width="96" height="96" [preview]="true" />
+                    <div class="flex min-w-0 flex-col items-center text-center">
+                        <span class="max-w-full truncate text-xs font-medium text-text-secondary" [pTooltip]="img.nombre" tooltipPosition="top">{{ img.nombre }}</span>
+                        <span class="text-xs text-text-subtle">{{ img.peso }}</span>
+                        @if (img.tipo === 'nueva') {
+                        <span class="text-xs font-semibold text-warning">Nueva</span>
+                        } @else {
+                        <span class="text-xs font-semibold text-success">Actual</span>
+                        }
+                    </div>
+                    @if (i === 0) {
+                        <span class="badge-info inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold">
+                            <i class="pi pi-star-fill text-[9px]" aria-hidden="true"></i>
+                            Principal
+                        </span>
                     } @else {
-                    <span class="break-words text-sm font-semibold text-success">Imagen actual</span>
+                        <app-button variant="secondary" size="sm" icon="star" label="Principal" (clicked)="establecerPrincipal(i)" />
                     }
+                    <app-button variant="cierre" icon="times" tooltip="Quitar imagen" (clicked)="eliminarImagen(i)" />
                 </div>
-                <app-button variant="cierre" icon="times" tooltip="Quitar imagen" (clicked)="eliminarImagen(i)" />
+                }
+            </div>
+            } @else {
+            <div class="flex min-h-24 items-center justify-center rounded-xl border border-dashed border-ui-border-soft bg-ui-surface px-4 text-center">
+                <span class="text-xs text-text-muted">Aún no hay imágenes seleccionadas</span>
             </div>
             }
 

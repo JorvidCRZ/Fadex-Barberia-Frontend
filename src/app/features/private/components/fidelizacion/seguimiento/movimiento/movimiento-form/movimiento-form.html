@@ -30,7 +30,7 @@
     </div>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-        <button pButton label="Guardar ajuste" class="boton-submit w-full sm:w-auto" type="button" (click)="onGuardar()"></button>
-        <button pButton label="Cancelar" class="boton-cancel w-full sm:w-auto" type="button" (click)="onCancelar()"></button>
+        <app-button variant="submit" label="Guardar ajuste" styleClass="w-full sm:w-auto" (clicked)="onGuardar()" />
+        <app-button variant="cancel" label="Cancelar" styleClass="w-full sm:w-auto" (clicked)="onCancelar()" />
     </div>
 </form>

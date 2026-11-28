@@ -2,6 +2,76 @@
    QUILL
    ======================================== */
 
+.p-editor {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgb(var(--color-ui-border));
+  border-radius: 0.75rem;
+  background: rgb(var(--color-ui-card));
+}
+
+.p-editor .ql-toolbar.ql-snow,
+.p-editor .ql-container.ql-snow {
+  border: 0;
+  background: rgb(var(--color-ui-card));
+  color: rgb(var(--color-text-primary));
+}
+
+.p-editor .ql-toolbar.ql-snow {
+  border-bottom: 1px solid rgb(var(--color-ui-border-soft));
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.p-editor .ql-container.ql-snow {
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+
+.p-editor .ql-container,
+.p-editor .ql-editor,
+.p-editor .ql-editor.ql-blank,
+.p-editor .ql-editor p {
+  background: rgb(var(--color-ui-card)) !important;
+  color: rgb(var(--color-text-primary)) !important;
+}
+
+.p-editor .ql-editor {
+  min-height: 220px;
+  background: rgb(var(--color-ui-card));
+  color: rgb(var(--color-text-primary));
+}
+
+.p-editor .ql-editor.ql-blank::before {
+  color: rgb(var(--color-text-muted));
+  font-style: normal;
+}
+
+.p-editor .ql-toolbar button,
+.p-editor .ql-toolbar .ql-picker-label {
+  color: rgb(var(--color-text-secondary));
+}
+
+.p-editor .ql-toolbar button:hover,
+.p-editor .ql-toolbar button.ql-active,
+.p-editor .ql-toolbar .ql-picker-label:hover,
+.p-editor .ql-toolbar .ql-picker-label.ql-active {
+  color: rgb(var(--color-brand-gold));
+}
+
+.p-editor .ql-toolbar .ql-stroke {
+  stroke: rgb(var(--color-text-secondary));
+}
+
+.p-editor .ql-toolbar .ql-fill {
+  fill: rgb(var(--color-text-secondary));
+}
+
+.p-editor .ql-toolbar button:hover .ql-stroke,
+.p-editor .ql-toolbar button.ql-active .ql-stroke,
+.p-editor .ql-toolbar .ql-picker-label:hover .ql-stroke,
+.p-editor .ql-toolbar .ql-picker-label.ql-active .ql-stroke {
+  stroke: rgb(var(--color-brand-gold));
+}
+
 .ql-editor {
   color: rgb(var(--color-text-secondary));
   line-height: 1.625;

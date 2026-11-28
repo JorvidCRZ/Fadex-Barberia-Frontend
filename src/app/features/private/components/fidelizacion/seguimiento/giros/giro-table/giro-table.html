@@ -1,4 +1,4 @@
-<div class="relative w-full overflow-x-auto">
+<div class="table-base relative w-full overflow-x-auto rounded-2xl border border-ui-border bg-ui-card p-4 md:p-6">
     <p-table [value]="giros" [loading]="!cargado" [lazy]="true" (onLazyLoad)="lazyLoad.emit($event)"
         [paginator]="true" [rows]="rows" [totalRecords]="totalRecords" dataKey="id"
         [tableStyle]="{ 'min-width': '1000px' }" class="rounded-xl">
@@ -29,7 +29,7 @@
 
         <ng-template #emptymessage>
             <tr>
-                <td colspan="7" class="text-center py-6 text-text-tertiary">Aún no hay giros registrados.</td>
+                <td colspan="7"><app-empty-state icono="refresh" mensaje="Aún no hay giros registrados." /></td>
             </tr>
         </ng-template>
     </p-table>
