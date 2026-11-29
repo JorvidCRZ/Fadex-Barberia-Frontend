@@ -7,12 +7,14 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ConfiguracionResponse } from '@/app/core/models/ruleta/ruleta-configuracion.model';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { ConfirmPopoverComponent } from '@/app/shared/components/confirm-popover/confirm-popover.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-configuracion-table',
-  imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, ToggleSwitchModule, FormsModule , StatusBadgeComponent],
+  imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, ToggleSwitchModule, FormsModule, StatusBadgeComponent, ButtonComponent, EmptyStateComponent, TooltipModule],
   templateUrl: './configuracion-table.html',
-  styleUrl: './configuracion-table.scss',
 })
 export class ConfiguracionTableComponent {
   @Output() lazyLoad = new EventEmitter<TableLazyLoadEvent>();

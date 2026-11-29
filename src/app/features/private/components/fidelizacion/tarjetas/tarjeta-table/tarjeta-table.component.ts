@@ -7,11 +7,14 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ConfirmPopoverComponent } from '@/app/shared/components/confirm-popover/confirm-popover.component';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { FidelizacionTarjetaResponse } from '@/app/core/models/fidelizacion/tarjeta.model';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   standalone: true,
   selector: 'app-tarjeta-table',
-  imports: [CommonModule, FormsModule, TableModule, ButtonModule, ToggleSwitchModule, ConfirmPopoverComponent, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, TableModule, ButtonModule, ToggleSwitchModule, ConfirmPopoverComponent, StatusBadgeComponent, EmptyStateComponent, ButtonComponent, TooltipModule],
   templateUrl: './tarjeta-table.html',
 })
 export class TarjetaTableComponent {

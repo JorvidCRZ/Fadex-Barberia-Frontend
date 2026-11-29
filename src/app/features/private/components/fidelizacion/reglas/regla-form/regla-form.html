@@ -18,7 +18,7 @@
         <div class="part-form">
             <label>Servicio *</label>
             @if (servicioSeleccionado) {
-                <div class="group flex items-center justify-between rounded-xl border border-ui-border bg-gradient-to-r from-ui-card to-ui-cardHover px-4 py-3 transition-all duration-200 hover:border-brand-gold/40 hover:shadow-lg">
+                <div class="group flex items-center justify-between rounded-xl border border-ui-border bg-gradient-to-r from-ui-card to-ui-elevated px-4 py-3 transition-all duration-200 hover:border-brand-gold/40 hover:shadow-lg">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15">
                             <i class="pi pi-sparkles text-brand-gold text-lg"></i>
@@ -28,10 +28,10 @@
                             <div class="text-xs text-text-secondary truncate">{{ servicioSeleccionado.categoriaNombre }}</div>
                         </div>
                     </div>
-                    <p-button icon="pi pi-pencil" class="boton-editar-tabla" (click)="mostrarSelectorServicio=true"></p-button>
+                    <app-button variant="editar-tabla" icon="pencil" tooltip="Cambiar servicio" (clicked)="mostrarSelectorServicio=true" />
                 </div>
             } @else {
-                <div (click)="mostrarSelectorServicio=true" class="cursor-pointer rounded-xl border-2 border-dashed border-ui-borderSoft bg-ui-card p-5 transition-all hover:border-brand-gold hover:bg-ui-cardHover">
+                <div (click)="mostrarSelectorServicio=true" class="cursor-pointer rounded-xl border-2 border-dashed border-ui-border-soft bg-ui-card p-5 transition-all hover:border-brand-gold hover:bg-ui-elevated">
                     <div class="flex items-center justify-center gap-3">
                         <i class="pi pi-plus-circle text-brand-gold text-xl"></i>
                         <div>
@@ -50,7 +50,7 @@
         <div class="part-form">
             <label>Producto *</label>
             @if (productoSeleccionado) {
-                <div class="group flex items-center justify-between rounded-xl border border-ui-border bg-gradient-to-r from-ui-card to-ui-cardHover px-4 py-3 transition-all duration-200 hover:border-brand-gold/40 hover:shadow-lg">
+                <div class="group flex items-center justify-between rounded-xl border border-ui-border bg-gradient-to-r from-ui-card to-ui-elevated px-4 py-3 transition-all duration-200 hover:border-brand-gold/40 hover:shadow-lg">
                     <div class="flex items-center gap-3 min-w-0">
                     <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15">
                         <i class="pi pi-box text-sky-400 text-lg"></i>
@@ -60,10 +60,10 @@
                         <div class="text-xs text-text-secondary truncate">{{ productoSeleccionado.nombreCategoria }}</div>
                     </div>
                 </div>
-                <p-button icon="pi pi-pencil" class="boton-editar-tabla" (click)="mostrarSelectorProducto=true"></p-button>
+                <app-button variant="editar-tabla" icon="pencil" tooltip="Cambiar producto" (clicked)="mostrarSelectorProducto=true" />
             </div>
             } @else {
-                <div (click)="mostrarSelectorProducto=true" class="cursor-pointer rounded-xl border-2 border-dashed border-ui-borderSoft bg-ui-card p-5 transition-all hover:border-brand-gold hover:bg-ui-cardHover">
+                <div (click)="mostrarSelectorProducto=true" class="cursor-pointer rounded-xl border-2 border-dashed border-ui-border-soft bg-ui-card p-5 transition-all hover:border-brand-gold hover:bg-ui-elevated">
                     <div class="flex items-center justify-center gap-3">
                         <i class="pi pi-plus-circle text-brand-gold text-xl"></i>
                         <div>
@@ -95,26 +95,20 @@
     </div>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-        <button pButton label="Guardar" class="boton-submit w-full sm:w-auto" type="button" (click)="onGuardar()"></button>
-        <button pButton label="Cancelar" class="boton-cancel w-full sm:w-auto" type="button" (click)="onCancelar()"></button>
+        <app-button variant="submit" label="Guardar" styleClass="w-full sm:w-auto" (clicked)="onGuardar()" />
+        <app-button variant="cancel" label="Cancelar" styleClass="w-full sm:w-auto" (clicked)="onCancelar()" />
     </div>
 
 </form>
 
 @if (mostrarSelectorServicio) {
-    <p-dialog [(visible)]="mostrarSelectorServicio" [modal]="true" [appendTo]="'body'" [draggable]="true" [resizable]="false" [maximizable]="true" [style]="{ width: '85rem' }">
-        <ng-template pTemplate="header">
-            <app-dialog-header icono="pi pi-sparkles" title="Seleccionar servicio" mode="ver" />
-        </ng-template>
+    <app-modal [(visible)]="mostrarSelectorServicio" titulo="Seleccionar servicio" mode="ver" icono="pi-sparkles" maxWidth="85rem">
         <app-servicio-selector [servicioId]="reglaForm.value.servicioId" (seleccionar)="seleccionarServicio($event)" />
-    </p-dialog>
+    </app-modal>
 }
 
 @if (mostrarSelectorProducto) {
-    <p-dialog [(visible)]="mostrarSelectorProducto" [modal]="true" [appendTo]="'body'" [draggable]="true" [resizable]="false" [maximizable]="true" [style]="{ width: '85rem' }">
-        <ng-template pTemplate="header">
-            <app-dialog-header icono="pi pi-box" title="Seleccionar producto" mode="ver" />
-        </ng-template>
+    <app-modal [(visible)]="mostrarSelectorProducto" titulo="Seleccionar producto" mode="ver" icono="pi-box" maxWidth="85rem">
         <app-producto-selector [productoId]="reglaForm.value.productoId" (seleccionar)="seleccionarProducto($event)" />
-    </p-dialog>
+    </app-modal>
 }

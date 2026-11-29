@@ -1,12 +1,8 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
-import { SelectModule } from 'primeng/select';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { NotificationService } from '@/app/core/services/common/notification.service';
-import { DialogHeaderComponent } from '@/app/shared/components/dialog-header/dialog-header.component';
 import { FidelizacionTarjetaService } from '@/app/core/services/fidelizacion/tarjeta.service';
 import { FidelizacionTarjetaFiltro, FidelizacionTarjetaResponse } from '@/app/core/models/fidelizacion/tarjeta.model';
 import { TarjetaTableComponent } from './tarjeta-table/tarjeta-table.component';
@@ -19,11 +15,12 @@ import { ClienteService } from '@/app/core/services/gestion/cliente.service';
 import { of } from 'rxjs';
 import { TarjetaClienteComponent } from '@/app/shared/components/tarjeta/tarjeta-cliente/tarjeta-cliente.component';
 import { TarjetaAdminComponent } from '@/app/shared/components/tarjeta/tarjeta-admin/tarjeta-admin.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
 @Component({
   selector: 'app-tarjetas',
-  imports: [CommonModule, FormsModule, ButtonModule, DialogModule, SelectModule,
-    DialogHeaderComponent, TarjetaTableComponent, TarjetaFormComponent, FiltrosComponent, TarjetaAdminComponent, TarjetaClienteComponent],
+  imports: [CommonModule, FormsModule, TarjetaTableComponent, TarjetaFormComponent, FiltrosComponent, TarjetaAdminComponent, TarjetaClienteComponent, ButtonComponent, ModalComponent],
   templateUrl: './tarjetas.html',
 })
 export class TarjetasComponent implements OnInit {

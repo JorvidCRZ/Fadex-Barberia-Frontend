@@ -155,7 +155,7 @@ p-button .p-button {
     color: rgb(var(--color-text-secondary));
 }
 
-.p-panelmenu-item-link:hover {
+.p-panelmenu-item-link:not(app-sidebar .p-panelmenu-item-link):hover {
     background: rgb(var(--color-ui-elevated));
     color: rgb(var(--color-brand-gold));
 }

@@ -6,11 +6,14 @@ import { RippleModule } from 'primeng/ripple';
 import { ConfirmPopoverComponent } from '@/app/shared/components/confirm-popover/confirm-popover.component';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { EstadoRecompensa, RecompensaObtenida } from '@/app/core/models/ruleta/recompensa.model';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
     selector: 'app-recompensa-table',
     standalone: true,
-    imports: [CommonModule, TableModule, ButtonModule, RippleModule, ConfirmPopoverComponent, StatusBadgeComponent],
+    imports: [CommonModule, TableModule, ButtonModule, RippleModule, ConfirmPopoverComponent, StatusBadgeComponent, EmptyStateComponent, ButtonComponent, TooltipModule],
     templateUrl: './recompensa-table.html',
 })
 export class RecompensaTableComponent {

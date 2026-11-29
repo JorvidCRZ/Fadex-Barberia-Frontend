@@ -35,6 +35,41 @@
    BADGE UNIFICADO (productos y servicios)
    ======================================== */
 
+@keyframes hover-card-fade {
+    from {
+        opacity: 0;
+        filter: blur(4px);
+        transform: scale(1.04);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+        transform: scale(1);
+    }
+}
+
+.animacion-hover-card {
+    animation: hover-card-fade var(--duracion-hover-card, 1400ms) ease-in-out both;
+}
+
+@keyframes hover-card-entrada {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes hover-card-salida {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.animacion-entrada-card {
+    animation: hover-card-entrada 900ms ease-in-out both;
+}
+
+.animacion-salida-card {
+    animation: hover-card-salida 900ms ease-in-out both;
+}
+
 .badge-categoria,
 .badge-categoria.badge-text {
     background: rgb(10 10 10 / 0.75) !important;
@@ -367,6 +402,8 @@
 /* Imagen + badge flotando arriba a la izquierda */
 .producto-card-shell .producto-card-media {
     position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
     background: #fff;
     overflow: hidden;
 }

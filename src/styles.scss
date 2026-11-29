@@ -13,6 +13,7 @@
 @use './styles/quill';
 @use './styles/products';
 @use './styles/buttons';
+@import 'quill/dist/quill.snow.css';
 
 @tailwind base;
 @tailwind components;

@@ -2,7 +2,6 @@ import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, O
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
-import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { map } from 'rxjs';
 import { campoInvalido, marcarFormulario } from '@/app/shared/utils/form-utils.component';
@@ -10,11 +9,12 @@ import { ClienteService } from '@/app/core/services/gestion/cliente.service';
 import { TreeNode } from 'primeng/api';
 import { Categoria } from '@/app/core/models/catalogos/categorias.model';
 import { TreeSelectModule } from 'primeng/treeselect';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
 
 @Component({
   standalone: true,
   selector: 'app-tarjeta-form',
-  imports: [CommonModule, ReactiveFormsModule, SelectModule, ButtonModule, MessageModule, TreeSelectModule],
+  imports: [CommonModule, ReactiveFormsModule, SelectModule, MessageModule, TreeSelectModule, ButtonComponent],
   templateUrl: './tarjeta-form.html',
 })
 export class TarjetaFormComponent implements OnInit, OnChanges {

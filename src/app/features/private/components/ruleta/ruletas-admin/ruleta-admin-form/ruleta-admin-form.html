@@ -22,7 +22,7 @@
         <div class="part-form">
             <label for="incrementoPorGiro">Incremento por giro *</label>
             <p-inputNumber formControlName="incrementoPorGiro" inputId="incrementoPorGiro" [showButtons]="true" [min]="0" [step]="0.0001" [minFractionDigits]="4" [maxFractionDigits]="4" mode="decimal" />
-            <small class="text-text-tertiary">Ejemplo: 0.0200 = 2% de incremento por giro.</small>
+            <small class="text-text-muted">Ejemplo: 0.0200 = 2% de incremento por giro.</small>
         </div>
     </div>
 
@@ -32,7 +32,7 @@
     </div>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-        <button pButton label="Guardar" class="boton-submit w-full sm:w-auto" type="button" (click)="onGuardar()"></button>
-        <button pButton label="Cancelar" class="boton-cancel w-full sm:w-auto" type="button" (click)="onCancelar()"></button>
+        <app-button variant="submit" label="Guardar" styleClass="w-full sm:w-auto" (clicked)="onGuardar()" />
+        <app-button variant="cancel" label="Cancelar" styleClass="w-full sm:w-auto" (clicked)="onCancelar()" />
     </div>
 </form>

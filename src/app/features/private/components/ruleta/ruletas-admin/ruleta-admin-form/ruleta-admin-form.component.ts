@@ -1,6 +1,5 @@
 import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { MessageModule } from 'primeng/message';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -9,13 +8,13 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { RuletaResponse, RuletaRequest, TipoRuleta } from '@/app/core/models/ruleta/ruleta.model';
 import { TIPO_RULETA_OPTIONS } from '@/app/core/models/common/select.option.model';
 import { campoInvalido, marcarFormulario } from '@/app/shared/utils/form-utils.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
 
 @Component({
   selector: 'app-ruleta-admin-form',
   standalone: true,
-  imports: [ReactiveFormsModule, InputTextModule, SelectModule, CheckboxModule, ButtonModule, MessageModule, InputNumberModule],
+  imports: [ReactiveFormsModule, InputTextModule, SelectModule, CheckboxModule, MessageModule, InputNumberModule, ButtonComponent],
   templateUrl: './ruleta-admin-form.html',
-  styleUrl: './ruleta-admin-form.scss',
 })
 export class RuletaAdminFormComponent implements OnChanges, OnInit {
   @Output() guardar = new EventEmitter<RuletaRequest>();

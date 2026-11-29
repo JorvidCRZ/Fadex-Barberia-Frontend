@@ -11,13 +11,14 @@ import { environment } from '@/environments/environment.development';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { SafeImageUrlPipe } from '@/app/shared/pipes/safe-image-url.pipe';
 import { RuletaCategoriasComponent } from '../../ruleta-categoria/ruleta-categoria.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 
 @Component({
   standalone: true,
   selector: 'app-ruleta-item-table',
-  imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, FormsModule, StatusBadgeComponent, ImageModule, ToggleSwitchModule, SafeImageUrlPipe,RuletaCategoriasComponent],
+  imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, FormsModule, StatusBadgeComponent, ImageModule, ToggleSwitchModule, SafeImageUrlPipe, RuletaCategoriasComponent, ButtonComponent, EmptyStateComponent],
   templateUrl: './ruleta-item-table.html',
-  styleUrl: './ruleta-item-table.scss',
 })
 export class RuletaItemTableComponent {
   @Output() editar = new EventEmitter<RuletaItemResponse>();

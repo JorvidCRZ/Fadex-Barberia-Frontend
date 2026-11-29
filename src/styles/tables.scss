@@ -5,6 +5,8 @@
    ======================================== */
 
 p-table {
+    border: 2px solid black !important;
+
   .p-datatable {
     overflow: auto;
     border: 1px solid rgb(var(--color-brand-gold-soft)) !important;
@@ -58,7 +60,7 @@ p-table {
   }
 
   .p-datatable-tbody > tr > td:first-child {
-    font-size: 1.25rem;
+    font-size: 1rem;
     font-weight: 700;
   }
 

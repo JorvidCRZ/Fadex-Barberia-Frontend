@@ -1,22 +1,20 @@
-<div class="flex flex-col gap-6 mt-5">
-    <aside
-        class="flex flex-col gap-4 rounded-xl border border-brand-gold-soft bg-brand-black px-6 py-4 md:flex-row md:items-center md:justify-between">
-        <h1 class="text-center text-lg font-semibold text-brand-gold md:text-start"><i class="pi" [class]="icono"></i>Ruletas</h1>
+<div class="container-main mt-5 flex flex-col gap-6">
+    <app-page-header titulo="Ruletas" [icono]="icono" subtitulo="Configura ruletas, premios y reglas de participación">
         @if (ruletaSeleccionada) {
-        <span class="text-sm text-text-tertiary">Trabajando sobre: <strong class="text-brand-gold">{{ ruletaSeleccionada.nombre }}</strong></span>
+            <span class="rounded-full border border-brand-gold/30 bg-brand-gold/10 px-3 py-1 text-xs font-semibold text-brand-gold">
+                {{ ruletaSeleccionada.nombre }}
+            </span>
         }
-    </aside>
+    </app-page-header>
 
-    <div class="overflow-hidden rounded-2xl border border-ui-borderSoft bg-ui-card shadow-lg shadow-black/20">
+    <div class="overflow-hidden rounded-2xl border border-ui-border bg-ui-card shadow-card">
         <p-tabs [(value)]="activeTab" (valueChange)="onTabChange($event)">
-            <p-tablist class="flex flex-wrap gap-3 border-b border-ui-borderSoft bg-ui-surface px-3 py-3 md:px-4">
+            <p-tablist class="px-3 py-3 md:px-4">
                 @for (tab of tabs; track tab.value) {
-                <p-tab [value]="tab.value" class="flex items-center gap-2 text-inherit">
-                    <div class="flex items-center gap-2 rounded-xl px-4 py-3 transition-colors" [ngClass]="{ 'border border-brand-gold/30 border-b-2 bg-brand-gold/10 shadow-sm text-brand-gold': activeTab === tab.value, 'hover:bg-ui-elevated text-text-secondary': activeTab !== tab.value}">
+                    <p-tab [value]="tab.value">
                         <i [class]="tab.icon"></i>
                         <span>{{ tab.label }}</span>
-                    </div>
-                </p-tab>
+                    </p-tab>
                 }
             </p-tablist>
 
@@ -25,10 +23,12 @@
                     <div class="flex flex-col gap-4">
                         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                             <app-search-bar placeholder="Buscar ruleta" (search)="buscarRuletas($event)" />
-                            <button pButton label="Nueva ruleta" icon="pi pi-plus" class="p-button-sm boton-primary" (click)="abrirCrearRuleta()"></button>
-                            
+                            <app-button variant="primary" size="sm" icon="plus" label="Nueva ruleta" (clicked)="abrirCrearRuleta()" />
                         </div>
-                        <app-filtros [fields]="filtrosFields" [titulo]="texto" [text]="texto" [acordeon]="true" (buscar)="onBuscar($event)" (limpiar)="onLimpiar()"/>
+                        @if (stats.length) {
+                            <app-stats [items]="stats" />
+                        }
+                        <app-filtros [fields]="filtrosFields" [titulo]="texto" [text]="texto" [acordeon]="true" [abierto]="false" (buscar)="onBuscar($event)" (limpiar)="onLimpiar()" />
                         <app-ruleta-admin-table [ruletas]="ruletas" [cargado]="cargadoRuletas" [totalRecords]="totalRuletas" [rows]="rows" [seleccionadaId]="ruletaSeleccionada?.ruletaId ?? null" (lazyLoad)="onLazyLoadRuletas($event)" (estado)="onCambiarEstadoRuleta($event)" (editar)="abrirEditarRuleta($event)" (eliminar)="eliminarRuleta($event)" (seleccionar)="seleccionarRuletaParaPremios($event)" />
                     </div>
                 </p-tabpanel>
@@ -40,27 +40,21 @@
 
                 <p-tabpanel value="items">
                     @if (!ruletaSeleccionada) {
-                    <div class="flex flex-col items-center gap-3 py-16 text-center text-text-tertiary">
-                        <i class="pi pi-info-circle text-3xl"></i>
-                        <p>Selecciona una ruleta en la pestaña <strong>General</strong> para administrar sus premios.</p>
-                    </div>
+                        <app-empty-state icono="gift" [boxed]="true" mensaje="Selecciona una ruleta" detalle="Elige una ruleta en la pestaña Ruletas para administrar sus premios." />
                     } @else {
                     <div class="flex flex-col gap-4">
                         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                             <h2 class="font-semibold text-brand-white">Premios de "{{ ruletaSeleccionada.nombre }}"</h2>
-                            <button pButton label="Nuevo premio" icon="pi pi-plus" class="p-button-sm boton-primary" (click)="abrirCrearItem()"></button>
+                            <app-button variant="primary" size="sm" icon="plus" label="Nuevo premio" (clicked)="abrirCrearItem()" />
                         </div>
-                        <app-filtros [fields]="FILTROS_ITEM" [titulo]="texto" [text]="texto" [acordeon]="true" (buscar)="onBuscar($event)" (limpiar)="onLimpiar()"/>
+                        <app-filtros [fields]="FILTROS_ITEM" [titulo]="texto" [text]="texto" [acordeon]="true" [abierto]="false" (buscar)="onBuscar($event)" (limpiar)="onLimpiar()" />
                         <app-ruleta-item-table [items]="items" [cargado]="cargadoItems" [icono]="icono" (editar)="abrirEditarItem($event)" (eliminar)="eliminarItem($event)" (estado)="onCambiarEstadoItem($event)"/> 
                     </div>
                     }
                 </p-tabpanel>
                 <p-tabpanel value="preview">
                     @if (!ruletaSeleccionada) {
-                    <div class="flex flex-col items-center gap-3 py-16 text-center text-text-tertiary">
-                        <i class="pi pi-info-circle text-3xl"></i>
-                        <p>Selecciona una ruleta para previsualizarla tal como la verá el cliente.</p>
-                    </div>
+                        <app-empty-state icono="eye" [boxed]="true" mensaje="Sin ruleta seleccionada" detalle="Selecciona una ruleta para previsualizarla como cliente." />
                     } @else {
                     <app-ruleta-preview [items]="items" [activa]="activeTab === 'preview'" [ruleta]="ruletaSeleccionada" />
                     }
@@ -70,18 +64,12 @@
     </div>
 </div>
 
-<p-dialog [(visible)]="mostrarFormRuleta" [modal]="true" [dismissableMask]="true" [closable]="true" [style]="{ width: '90vw', maxWidth: '40rem' }">
-    <ng-template pTemplate="header">
-        <app-dialog-header [icono]="icono" [title]="ruletaEnEdicion ? 'Editar Ruleta' : 'Nueva Ruleta'" [mode]="ruletaEnEdicion ? 'editar' : 'crear'" />
-    </ng-template>
+<app-modal [(visible)]="mostrarFormRuleta" [titulo]="ruletaEnEdicion ? 'Editar ruleta' : 'Nueva ruleta'" [mode]="ruletaEnEdicion ? 'editar' : 'crear'" [icono]="icono" maxWidth="40rem">
     <app-ruleta-admin-form [ruleta]="ruletaEnEdicion" [resetTrigger]="resetRuletaFormTrigger" (guardar)="guardarRuleta($event)" (cancelarEvento)="cerrarFormRuleta()" />
-</p-dialog>
+</app-modal>
 
-<p-dialog [(visible)]="mostrarFormItem" [modal]="true" [dismissableMask]="true" [closable]="true" [style]="{ width: '90vw', maxWidth: '50rem' }">
-    <ng-template pTemplate="header">
-        <app-dialog-header [icono]="icono" [title]="itemEnEdicion ? 'Editar Premio' : 'Nuevo Premio'" [mode]="itemEnEdicion ? 'editar' : 'crear'" />
-    </ng-template>
+<app-modal [(visible)]="mostrarFormItem" [titulo]="itemEnEdicion ? 'Editar premio' : 'Nuevo premio'" [mode]="itemEnEdicion ? 'editar' : 'crear'" [icono]="icono" maxWidth="50rem">
     @if (ruletaSeleccionada) {
         <app-ruleta-item-form [item]="itemEnEdicion" [ruletaId]="ruletaSeleccionada.ruletaId" [resetTrigger]="resetItemFormTrigger" (guardar)="guardarItem($event)" (cancelarEvento)="cerrarFormItem()" />
     }
-</p-dialog>
+</app-modal>

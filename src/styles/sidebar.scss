@@ -73,3 +73,7 @@ ul.p-panelmenu-root-list li,
 .p-panelmenu-submenu li {
     margin: 0.8rem 0 !important;
 }
+
+app-sidebar .p-panelmenu-item-content .p-panelmenu-item-link:hover{
+    background-color: none !important;
+}

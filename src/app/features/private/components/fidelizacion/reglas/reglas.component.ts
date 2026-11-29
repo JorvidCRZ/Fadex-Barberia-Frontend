@@ -1,8 +1,6 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { ReglaFormComponent } from './regla-form/regla-form.component';
 import { ReglaTableComponent } from './regla-table/regla-table.component';
@@ -11,16 +9,19 @@ import { CategoriaService } from '@/app/core/services/catalogos/categoria.servic
 import { FidelizacionReglaService } from '@/app/core/services/fidelizacion/regla.service';
 import { FidelizacionReglaResponse, FidelizacionReglaRequest, FidelizacionReglaFiltro, TipoAlcanceFidelizacion } from '@/app/core/models/fidelizacion/regla.model';
 import { Categoria, CategoriaTipo } from '@/app/core/models/catalogos/categorias.model';
-import { DialogHeaderComponent } from '@/app/shared/components/dialog-header/dialog-header.component';
 import { FILTROS_REGLA } from '@/app/core/config/filtros.config';
 import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.component';
 import { buildCategoryTree } from '@/app/shared/utils/buildCategoryTree.component';
 import { of } from 'rxjs';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { ModalComponent } from '@/app/shared/components/modal/modal.component';
+import { StatsComponent } from '@/app/shared/components/stats/stats.component';
+import { StatsCard } from '@/app/core/models/common/card.model';
 
 @Component({
     standalone: true,
     selector: 'app-reglas',
-    imports: [ReglaFormComponent, ReglaTableComponent, DialogModule, ButtonModule, CommonModule, FormsModule, DialogHeaderComponent, FiltrosComponent],
+    imports: [ReglaFormComponent, ReglaTableComponent, CommonModule, FormsModule, FiltrosComponent, ButtonComponent, ModalComponent, StatsComponent],
     templateUrl: './reglas.html',
 })
 export class ReglasComponent implements OnInit {
@@ -57,6 +58,7 @@ export class ReglasComponent implements OnInit {
     mostrarFormulario = false;
     icono = 'pi-percentage';
     texto = 'Reglas de puntos';
+    stats: StatsCard[] = [];
 
     ngOnInit(): void {
         this.cargarCategorias();
@@ -80,6 +82,7 @@ export class ReglasComponent implements OnInit {
             next: (resp) => {
                 this.reglas = resp.data.content;
                 this.totalRecords = resp.data.totalElements;
+                this.actualizarStats();
                 this.cargado = true;
                 this.cd.detectChanges();
             },
@@ -162,6 +165,7 @@ export class ReglasComponent implements OnInit {
 
         const mockRegla = this.mockReglas.find(r => r.reglaId === event.id);
         if (mockRegla) mockRegla.activo = event.activo;
+        this.actualizarStats();
 
         of({ message: 'Estado actualizado correctamente', data: regla }).subscribe({
             next: (resp) => {
@@ -203,5 +207,16 @@ export class ReglasComponent implements OnInit {
     onLimpiar() {
         this.filtro = {};
         this.cargarReglas(0, this.rows);
+    }
+
+    private actualizarStats(): void {
+        const activas = this.mockReglas.filter(regla => regla.activo).length;
+        const puntos = this.mockReglas.reduce((total, regla) => total + (regla.puntos ?? 0), 0);
+        this.stats = [
+            { title: 'Total reglas', value: this.mockReglas.length, icon: 'pi pi-list-check', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+            { title: 'Reglas activas', value: activas, icon: 'pi pi-check-circle', accentClass: 'bg-green-500', accentTextClass: 'text-green-400', iconBgClass: 'bg-green-500/10' },
+            { title: 'Reglas inactivas', value: this.mockReglas.length - activas, icon: 'pi pi-ban', accentClass: 'bg-red-500', accentTextClass: 'text-red-400', iconBgClass: 'bg-red-500/10' },
+            { title: 'Puntos configurados', value: puntos, icon: 'pi pi-star', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+        ];
     }
 }

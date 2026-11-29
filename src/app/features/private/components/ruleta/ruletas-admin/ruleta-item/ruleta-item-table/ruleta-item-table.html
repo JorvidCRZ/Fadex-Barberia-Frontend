@@ -1,4 +1,4 @@
-<div class="p-4 md:p-6 lg:p-8 lg:pt-4 bg-neutral-primary-lighter rounded-base shadow-sm">
+<div class="table-base rounded-2xl border border-ui-border bg-ui-card p-4 shadow-sm md:p-6 lg:p-8">
     <app-ruleta-categoria [items]="items"/>
     <div class="relative w-full overflow-x-auto">
         <p-table [value]="itemsOrdenados" [loading]="!cargado" dataKey="itemId" [tableStyle]="{ 'min-width': '900px' }" class="rounded-xl">
@@ -45,8 +45,8 @@
                     </td>
                     <td class="whitespace-nowrap text-center">
                         <div class="flex flex-row justify-center">
-                            <p-button icon="pi pi-pencil" class="boton-editar-tabla" (click)="editar.emit(item)"></p-button>
-                            <p-button icon="pi pi-trash" class="boton-eliminar-tabla" (click)="pedirConfirmacion(item, $event)"></p-button>
+                            <app-button variant="editar-tabla" icon="pencil" tooltip="Editar premio" (clicked)="editar.emit(item)" />
+                            <app-button variant="eliminar-tabla" icon="trash" tooltip="Eliminar premio" (clicked)="pedirConfirmacion(item, $event)" />
                         </div>
                     </td>
                 </tr>
@@ -54,7 +54,7 @@
 
             <ng-template #emptymessage>
                 <tr>
-                    <td colspan="9" class="text-center py-6 text-text-tertiary">Aún no hay premios configurados para esta ruleta.</td>
+                    <td colspan="9"><app-empty-state icono="gift" mensaje="Aún no hay premios configurados para esta ruleta." /></td>
                 </tr>
             </ng-template>
         </p-table>

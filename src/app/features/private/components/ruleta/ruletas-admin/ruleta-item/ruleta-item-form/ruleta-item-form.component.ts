@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { MessageModule } from 'primeng/message';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -16,8 +15,6 @@ import { ProductoSelectorComponent } from '@/app/shared/components/selector/prod
 import { ServicioSelectorComponent } from '@/app/shared/components/selector/servicio-selector/servicio-selector.component';
 import { Producto } from '@/app/core/models/catalogos/productos.model';
 import { Servicio } from '@/app/core/models/catalogos/servicios.model';
-import { DialogHeaderComponent } from '@/app/shared/components/dialog-header/dialog-header.component';
-import { DialogModule } from 'primeng/dialog';
 import { PremioCardComponent } from '@/app/shared/components/card/premio-card.component';
 import { PremioCard } from '@/app/core/models/ruleta/ruleta-grafico.model';
 import { ServicioService } from '@/app/core/services/catalogos/servicio.service';
@@ -25,14 +22,15 @@ import { ProductoService } from '@/app/core/services/catalogos/producto.service'
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { SafeImageUrlPipe } from '@/app/shared/pipes/safe-image-url.pipe';
 import { of } from 'rxjs';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
 @Component({
     standalone: true,
     selector: 'app-ruleta-item-form',
-    imports: [ReactiveFormsModule, InputTextModule, SelectModule, CheckboxModule, ButtonModule, MessageModule, InputNumberModule, PremioCardComponent, ImageModule,
-        FileUploadModule, ProductoSelectorComponent, DialogHeaderComponent, DialogModule, ServicioSelectorComponent, SafeImageUrlPipe],
+    imports: [ReactiveFormsModule, InputTextModule, SelectModule, CheckboxModule, MessageModule, InputNumberModule, PremioCardComponent, ImageModule,
+        FileUploadModule, ProductoSelectorComponent, ServicioSelectorComponent, SafeImageUrlPipe, ButtonComponent, ModalComponent],
     templateUrl: './ruleta-item-form.html',
-    styleUrl: './ruleta-item-form.scss',
 })
 export class RuletaItemFormComponent implements OnChanges, OnInit {
     @Output() guardar = new EventEmitter<{ data: RuletaItemRequest, imagen?: File | null }>();
