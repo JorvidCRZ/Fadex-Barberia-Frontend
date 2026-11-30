@@ -10,10 +10,40 @@
     } @else if (servicio) {
       <div class="servicio-detail-layout">
 
-        <div class="servicio-detail-gallery">
-          <div class="servicio-detail-image">
-            <img [src]="getImagen() | safeImageUrl" [alt]="servicio.nombre" (error)="onImgError($event)" />
+        <div class="servicio-detail-gallery flex flex-col gap-4">
+          <div class="servicio-detail-image relative aspect-square w-full overflow-hidden rounded-2xl border border-ui-border bg-ui-surface">
+            @if (imagenSeleccionada) {
+              <p-image
+                [src]="imagenSeleccionada | safeImageUrl"
+                [alt]="servicio.nombre"
+                [preview]="true"
+                class="block size-full cursor-zoom-in"
+                imageClass="size-full object-cover"
+              />
+              <span class="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">
+                <i class="pi pi-image" aria-hidden="true"></i>
+                {{ indiceImagenActual + 1 }} / {{ imagenes.length || 1 }}
+              </span>
+            }
           </div>
+
+          @if (imagenes.length > 1) {
+            <div class="flex flex-wrap gap-3">
+              @for (img of imagenes; track $index) {
+                <button
+                  type="button"
+                  (click)="seleccionarImagen(img)"
+                  [attr.aria-label]="'Ver imagen ' + ($index + 1)"
+                  class="size-16 cursor-pointer overflow-hidden rounded-xl border bg-ui-surface transition-all duration-200 sm:size-20"
+                  [class]="img === imagenSeleccionada
+                    ? 'border-brand-gold shadow-[0_0_12px_rgb(var(--color-brand-gold)/0.35)]'
+                    : 'border-ui-border opacity-70 hover:opacity-100'"
+                >
+                  <img [src]="img | safeImageUrl" [alt]="servicio.nombre + ' ' + ($index + 1)" class="size-full object-cover" />
+                </button>
+              }
+            </div>
+          }
         </div>
 
         <div class="servicio-detail-info">

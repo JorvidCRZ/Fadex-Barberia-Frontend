@@ -8,11 +8,13 @@ import { ConfirmPopoverComponent } from '@/app/shared/components/confirm-popover
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { FidelizacionReglaResponse } from '@/app/core/models/fidelizacion/regla.model';
 import { TooltipModule } from 'primeng/tooltip';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
 
 @Component({
   standalone: true,
   selector: 'app-regla-table',
-  imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, ToggleSwitchModule, FormsModule, StatusBadgeComponent, TooltipModule],
+  imports: [ButtonModule, CommonModule, TableModule, ConfirmPopoverComponent, ToggleSwitchModule, FormsModule, StatusBadgeComponent, TooltipModule, EmptyStateComponent, ButtonComponent],
   templateUrl: './regla-table.html',
 })
 export class ReglaTableComponent {

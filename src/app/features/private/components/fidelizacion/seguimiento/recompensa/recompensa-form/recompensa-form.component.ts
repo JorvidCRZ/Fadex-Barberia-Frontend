@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
 import { RecompensaObtenida } from '@/app/core/models/ruleta/recompensa.model';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
 
 @Component({
     selector: 'app-recompensa-canjear-form',
     standalone: true,
-    imports: [CommonModule, ButtonModule],
+    imports: [CommonModule, ButtonComponent],
     templateUrl: './recompensa-form.html',
 })
 export class RecompensaCanjearFormComponent {

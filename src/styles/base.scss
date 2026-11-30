@@ -14,7 +14,7 @@ body {
 
 body {
     overflow-x: hidden;
-    background: #070707ee;
+    background: rgb(var(--color-ui-surface));
     color: rgb(var(--color-text-primary));
     font-family: Arial, Helvetica, sans-serif;
 }

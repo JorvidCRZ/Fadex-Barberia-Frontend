@@ -1,10 +1,31 @@
-<div class="producto-card-container">
+<div class="producto-card-container" (mouseenter)="iniciarTransicionImagenes()" (mouseleave)="detenerTransicionImagenes()">
   <p-card class="producto-card-shell carta">
     <ng-template #header>
       <div class="producto-card-media">
-        <img [alt]="producto.nombre" class="producto-card-image" [src]="getImagenProducto(producto) | safeImageUrl" (error)="imagenFallback.src = '/assets/producto.webp'" #imagenFallback />
-        <span class="absolute top-2 left-2 bg-black *:bg-opacity-50 text-brand-white text-xs font-semibold p-0 m-0 rounded-xl">
-          <app-status-badge type="text" [value]="producto.nombreCategoria" customClass="badge-text estado-producto"/>
+        @for (img of imagenes; track $index) {
+          <img [alt]="producto.nombre" class="producto-card-image absolute inset-0 w-full h-full object-cover transition-all ease-in-out"
+            [src]="img | safeImageUrl"
+            (error)="onImgError($event)"
+            [style.transitionDuration]="tiempoTransicion + 'ms'"
+            [class.opacity-100]="$index === indiceHover()"
+            [class.opacity-0]="$index !== indiceHover()"
+            [class.z-10]="$index === indiceHover()" />
+        }
+
+        @if (imagenes.length > 1) {
+          <div class="absolute bottom-2 left-0 right-0 z-20 flex justify-center gap-1.5" aria-hidden="true">
+            @for (img of imagenes; track $index) {
+              <span class="h-1.5 rounded-full transition-all duration-300"
+                [class.w-4]="$index === indiceHover()"
+                [class.bg-brand-gold]="$index === indiceHover()"
+                [class.w-1.5]="$index !== indiceHover()"
+                [class.bg-white]="$index !== indiceHover()"></span>
+            }
+          </div>
+        }
+
+        <span class="bg-black *:bg-opacity-50 text-brand-white text-xs font-semibold p-0 m-0 rounded-xl absolute z-20 top-2 left-2 max-w-[calc(100%-1rem)]">
+          <app-status-badge type="text" [value]="producto.nombreCategoria" customClass="badge-text estado-producto" />
         </span>
       </div>
     </ng-template>
@@ -12,16 +33,17 @@
     <ng-template #title>
       <div class="producto-card-title">{{ producto.nombre }}</div>
     </ng-template>
-    
+
     <div class="producto-card-meta">
-      <span class="producto-card-price"> {{ producto.precio | soles }} </span>
-      <span class="producto-card-stock"> Stock: {{ producto.stock }} </span>
+      <span class="producto-card-price">{{ producto.precio | soles }}</span>
+      <span class="producto-card-stock">Stock: {{ producto.stock }}</span>
     </div>
 
     <ng-template #footer>
       <div class="producto-card-actions">
         <app-button variant="ver" icon="pi-eye" label="Ver" (clicked)="onVer()" />
-        <app-button variant="comprar" icon="pi-cart-plus" [disabled]="!producto.stock" [tooltip]="producto.stock ? 'Agregar al carrito' : 'Producto agotado'" (clicked)="agregarAlCarrito()" /></div>
+        <app-button variant="comprar" icon="pi-cart-plus" [disabled]="!producto.stock" [tooltip]="producto.stock ? 'Agregar al carrito' : 'Producto agotado'" (clicked)="agregarAlCarrito()" />
+      </div>
     </ng-template>
   </p-card>
 </div>

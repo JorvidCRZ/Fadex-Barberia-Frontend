@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { ImageModule } from 'primeng/image';
 
 import { Servicio } from '../../../../../core/models/catalogos/servicios.model';
-import { TokenService } from '@/app/core/services/auth/token.service';
-import { NotificationService } from '@/app/core/services/common/notification.service';
 
 import { ButtonComponent } from '@/app/shared/components/button/button.component';
 import { SolesPipe } from '../../../../../shared/pipes/moneda.pipe';
@@ -14,22 +12,35 @@ import { StatusBadgeComponent } from '../../../../../shared/components/status-ba
 @Component({
   standalone: true,
   selector: 'app-servicio-detalle',
-  imports: [CommonModule, SafeImageUrlPipe, SolesPipe, StatusBadgeComponent, ButtonComponent],
+  imports: [CommonModule, SafeImageUrlPipe, SolesPipe, StatusBadgeComponent, ButtonComponent, ImageModule],
   templateUrl: './servicio-detalle.html',
 })
-export class ServicioDetalleComponent {
-  private readonly router = inject(Router);
-  private readonly tokenService = inject(TokenService);
-  private readonly notify = inject(NotificationService);
-
+export class ServicioDetalleComponent implements OnChanges {
   @Input() servicio: Servicio | null = null;
   @Input() cargando = false;
   @Output() cerrar = new EventEmitter<void>();
+  @Output() reservar = new EventEmitter<void>();
+
+  imagenSeleccionada = '/assets/servicio.jpg';
+  imagenes: string[] = [];
 
   readonly imagenPorDefecto = '/assets/servicio.jpg';
 
-  // "Mis reservas" abre el modal de reserva cuando recibe ?nueva=1
-  private readonly rutaMisReservas = '/mi-cuenta/reservas/mis-reservas';
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['servicio'] && this.servicio) {
+      this.imagenes = this.servicio.urlsMultimedia ?? [];
+      this.imagenSeleccionada = this.imagenes[0] ?? this.imagenPorDefecto;
+    }
+  }
+
+  seleccionarImagen(url: string): void {
+    this.imagenSeleccionada = url;
+  }
+
+  get indiceImagenActual(): number {
+    const index = this.imagenes.indexOf(this.imagenSeleccionada);
+    return index >= 0 ? index : 0;
+  }
 
   getImagen(): string {
     return this.servicio?.urlsMultimedia?.length ? this.servicio.urlsMultimedia[0] : this.imagenPorDefecto;
@@ -42,24 +53,7 @@ export class ServicioDetalleComponent {
   }
 
   onReservar(): void {
-    if (!this.servicio) { return; }
-
-    const servicioId = this.servicio.servicioId;
-
-    // Sin sesión: al login, y al entrar vuelve a "Mis reservas" con el modal abierto
-    if (!this.tokenService.isLogged()) {
-      this.notify.showWarn('Inicia sesión para agendar tu cita');
-      this.cerrar.emit();
-      this.router.navigate(['/login'], {
-        queryParams: { returnUrl: `${this.rutaMisReservas}?nueva=1&servicioId=${servicioId}` },
-      });
-      return;
-    }
-
-    // Con sesión: directo a "Mis reservas" con el modal abierto y el servicio elegido
-    this.cerrar.emit();
-    this.router.navigate([this.rutaMisReservas], {
-      queryParams: { nueva: 1, servicioId },
-    });
+    if (!this.servicio) return;
+    this.reservar.emit();
   }
 }

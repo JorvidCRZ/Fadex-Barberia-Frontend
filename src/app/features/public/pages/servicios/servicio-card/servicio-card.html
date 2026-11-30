@@ -1,24 +1,46 @@
 <div role="button" tabindex="0" (click)="onSeleccionar()" (keydown.enter)="onSeleccionar()" [attr.aria-label]="'Ver ' + servicio.nombre"
-class="relative bg-brand-black border border-ui-border-white/60 hover:border-brand-gold rounded-xl overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-brand-gold/10 group flex flex-col cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand-gold">
+  (mouseenter)="iniciarTransicionImagenes()" (mouseleave)="detenerTransicionImagenes()"
+  class="relative bg-brand-black border border-ui-border-white/60 rounded-xl overflow-hidden flex flex-col cursor-pointer group outline-none transition-all duration-300 ease-out hover:-translate-y-2 hover:border-brand-gold hover:shadow-xl hover:shadow-brand-gold/20 focus-visible:ring-2 focus-visible:ring-brand-gold motion-reduce:transition-none motion-reduce:hover:translate-y-0">
 
-    <div class="relative w-full aspect-[4/3] bg-brand-white/5 overflow-hidden">
-        <img [alt]="servicio.nombre" [src]="getImagen() | safeImageUrl" (error)="onImgError($event)"
-             class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition duration-300" />
-        <span class="absolute top-2 left-2 bg-black *:bg-opacity-50 text-brand-white text-xs font-semibold p-0 m-0 rounded-xl">
-            <app-status-badge type="text" [value]="servicio.categoriaNombre" customClass="estado-servicio" />
-        </span>
+  <div class="relative w-full aspect-square bg-brand-white/5 overflow-hidden">
+    @for (img of imagenes; track $index) {
+      <img [alt]="servicio.nombre" [src]="img | safeImageUrl" (error)="onImgError($event)"
+        [style.transitionDuration]="tiempoTransicion + 'ms'"
+        class="absolute inset-0 h-full w-full object-cover transition-[opacity,transform,scale] ease-in-out group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        [class.opacity-100]="$index === indiceHover()"
+        [class.opacity-0]="$index !== indiceHover()"
+        [class.z-10]="$index === indiceHover()" />
+    }
+
+    @if (imagenes.length > 1) {
+      <div class="absolute bottom-2 left-0 right-0 z-20 flex justify-center gap-1.5" aria-hidden="true">
+        @for (img of imagenes; track $index) {
+          <span class="h-1.5 rounded-full transition-all duration-300"
+            [class.w-4]="$index === indiceHover()"
+            [class.bg-brand-gold]="$index === indiceHover()"
+            [class.w-1.5]="$index !== indiceHover()"
+            [class.bg-white]="$index !== indiceHover()"></span>
+        }
+      </div>
+    }
+
+    <span class="bg-black *:bg-opacity-50 text-brand-white text-xs font-semibold p-0 m-0 rounded-xl absolute z-20 top-2 left-2 max-w-[calc(100%-1rem)]">
+      <app-status-badge type="text" [value]="servicio.categoriaNombre" customClass="badge-text estado-servicio" />
+    </span>
+  </div>
+
+  <div class="p-4 flex flex-col flex-1 gap-3">
+    <h3 class="text-brand-white text-base font-semibold leading-snug line-clamp-2 min-h-[2.75rem]">{{ servicio.nombre }}</h3>
+
+    <div class="flex items-center justify-between pt-3 border-t border-ui-border-soft">
+      <span class="text-brand-gold font-bold text-lg">{{ servicio.precio | soles }}</span>
+      <span class="text-text-secondary text-xs flex items-center gap-1">
+        <i class="pi pi-clock text-[11px]" aria-hidden="true"></i>{{ servicio.duracion }} min
+      </span>
     </div>
 
-    <div class="p-4 flex flex-col flex-1 gap-3">
-        <h3 class="text-brand-white text-base font-semibold leading-snug line-clamp-2 min-h-[2.75rem]">{{ servicio.nombre }}</h3>
-
-        <div class="flex items-center justify-between pt-3 border-t border-ui-border-soft">
-            <span class="text-brand-gold font-bold text-lg">{{ servicio.precio | soles }}</span>
-            <span class="text-text-secondary text-xs flex items-center gap-1">
-                <i class="pi pi-clock text-[11px]" aria-hidden="true"></i>{{ servicio.duracion }} min
-            </span>
-        </div>
-
-        <span class="text-brand-gold text-sm font-medium group-hover:underline">Ver detalle →</span>
-    </div>
+    <span class="text-brand-gold text-sm font-medium group-hover:underline">
+      Ver detalle <span class="inline-block transition-transform duration-300 group-hover:translate-x-2">→</span>
+    </span>
+  </div>
 </div>

@@ -7,6 +7,8 @@ import { GiroPorSemana, MovimientoPorSemana } from '@/app/core/models/ruleta/gir
 import { TabsModule } from 'primeng/tabs';
 import { of } from 'rxjs';
 import { EstadoRecompensa } from '@/app/core/models/ruleta/recompensa.model';
+import { StatsComponent } from '@/app/shared/components/stats/stats.component';
+import { StatsCard } from '@/app/core/models/common/card.model';
 
 Chart.register(...registerables);
 
@@ -24,7 +26,7 @@ interface TopPremio {
 @Component({
     selector: 'app-fidelizacion-dashboard-admin',
     standalone: true,
-    imports: [CommonModule, TabsModule],
+    imports: [CommonModule, TabsModule, StatsComponent],
     templateUrl: './fidelizacion-dashboard-admin.html',
 })
 export class FidelizacionDashboardAdminComponent implements OnInit, OnDestroy {
@@ -44,9 +46,9 @@ export class FidelizacionDashboardAdminComponent implements OnInit, OnDestroy {
             { categoriaId: 3, categoriaNombre: 'Plata', totalTarjetas: 40, tarjetasConGiroDisponible: 15, girosDisponibles: 100 },
         ],
         ultimasRecompensas: [
-            { id: 1, giroId: 1, clienteId: 1, clienteNombre: 'Juan Pérez', itemId: 1, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'C1', createdAt: new Date().toISOString() },
-            { id: 2, giroId: 2, clienteId: 2, clienteNombre: 'María López', itemId: 2, itemNombre: 'Pomada Modeladora', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'C2', createdAt: new Date().toISOString() },
-            { id: 3, giroId: 3, clienteId: 3, clienteNombre: 'Carlos Ruiz', itemId: 1, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'C3', createdAt: new Date().toISOString() },
+            { id: 1, giroId: 1, clienteId: 1, clienteNombre: 'Juan Pérez', itemId: 1, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-CORTE-1001', createdAt: new Date().toISOString() },
+            { id: 2, giroId: 2, clienteId: 2, clienteNombre: 'María López', itemId: 2, itemNombre: 'Pomada Modeladora', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-POMADA-1002', createdAt: new Date().toISOString() },
+            { id: 3, giroId: 3, clienteId: 3, clienteNombre: 'Carlos Ruiz', itemId: 1, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-CORTE-1003', createdAt: new Date().toISOString() },
         ],
     };
 
@@ -77,6 +79,7 @@ export class FidelizacionDashboardAdminComponent implements OnInit, OnDestroy {
     cargandoMovimientosPorSemana = false;
     data: FidelizacionDashboardAdminResponse | null = null;
     kpis: Kpi[] = [];
+    stats: StatsCard[] = [];
     topPremios: TopPremio[] = [];
 
     private readonly gold = '#c9a84c';
@@ -180,6 +183,13 @@ export class FidelizacionDashboardAdminComponent implements OnInit, OnDestroy {
             { label: 'Recompensas entregadas', value: `${d.totalRecompensas}`, icon: 'gift' },
             { label: 'Giros disponibles', value: `${girosDisponibles}`, icon: 'ticket' },
             { label: 'Configuraciones activas', value: `${d.totalConfiguraciones}`, icon: 'cog' },
+        ];
+        this.stats = [
+            { title: 'Tarjetas activas', value: d.totalTarjetas, icon: 'pi pi-id-card', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+            { title: 'Giros realizados', value: d.totalGiros, icon: 'pi pi-refresh', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+            { title: 'Recompensas entregadas', value: d.totalRecompensas, icon: 'pi pi-gift', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+            { title: 'Giros disponibles', value: girosDisponibles, icon: 'pi pi-ticket', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+            { title: 'Configuraciones activas', value: d.totalConfiguraciones, icon: 'pi pi-cog', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
         ];
     }
 

@@ -1,10 +1,8 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DialogModule } from 'primeng/dialog';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { RecompensaService } from '@/app/core/services/ruleta/recompensa.service';
 import { EstadoRecompensa, RecompensaFiltro, RecompensaObtenida } from '@/app/core/models/ruleta/recompensa.model';
-import { DialogHeaderComponent } from '@/app/shared/components/dialog-header/dialog-header.component';
 import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.component';
 import { ClienteService } from '@/app/core/services/gestion/cliente.service';
 import { TableLazyLoadEvent } from 'primeng/table';
@@ -13,11 +11,13 @@ import { RecompensaCanjearFormComponent } from './recompensa-form/recompensa-for
 import { RuletaItemService } from '@/app/core/services/ruleta/ruleta-item.service';
 import { FILTROS_RECOMPENSA } from '@/app/core/config/filtros.config';
 import { of } from 'rxjs';
+import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
+import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
 @Component({
     selector: 'app-recompensas',
     standalone: true,
-    imports: [CommonModule, DialogModule, DialogHeaderComponent, FiltrosComponent, RecompensaTableComponent, RecompensaCanjearFormComponent],
+    imports: [CommonModule, FiltrosComponent, RecompensaTableComponent, RecompensaCanjearFormComponent, PageHeaderComponent, ModalComponent],
     templateUrl: './recompensa.html',
 })
 export class RecompensaComponent implements OnInit {
@@ -29,9 +29,9 @@ export class RecompensaComponent implements OnInit {
 
     // Mock Data
     private mockRecompensas: RecompensaObtenida[] = [
-        { id: 1, giroId: 100, clienteId: 101, clienteNombre: 'Juan Pérez', itemId: 10, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'C1', createdAt: new Date().toISOString() },
-        { id: 2, giroId: 101, clienteId: 102, clienteNombre: 'María López', itemId: 11, itemNombre: 'Pomada Modeladora', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.CANJEADO, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'C2', createdAt: new Date().toISOString() },
-        { id: 3, giroId: 102, clienteId: 101, clienteNombre: 'Juan Pérez', itemId: 12, itemNombre: 'Mascarilla Facial', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.VENCIDO, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'C3', createdAt: new Date().toISOString() },
+        { id: 1, giroId: 100, clienteId: 101, clienteNombre: 'Juan Pérez', itemId: 10, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-CORTE-1001', createdAt: new Date().toISOString() },
+        { id: 2, giroId: 101, clienteId: 102, clienteNombre: 'María López', itemId: 11, itemNombre: 'Pomada Modeladora', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.CANJEADO, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-POMADA-1002', createdAt: new Date().toISOString() },
+        { id: 3, giroId: 102, clienteId: 101, clienteNombre: 'Juan Pérez', itemId: 12, itemNombre: 'Mascarilla Facial', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.VENCIDO, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-MASCARILLA-1003', createdAt: new Date().toISOString() },
     ];
 
     private mockClientes = [

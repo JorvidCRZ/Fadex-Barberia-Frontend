@@ -1,4 +1,4 @@
-<div class="p-4 md:p-6 lg:p-8 bg-neutral-primary-lighter rounded-base shadow-sm">
+<div class="table-base rounded-2xl border border-ui-border bg-ui-card p-4 shadow-sm md:p-6 lg:p-8">
     <div class="relative w-full overflow-x-auto">
         <p-table [value]="configuraciones" [lazy]="true" (onLazyLoad)="lazyLoad.emit($event)" [paginator]="true"
             [rows]="rows" [totalRecords]="totalRecords" [loading]="!cargado" dataKey="configuracionId" expandableRows [showCurrentPageReport]="true"
@@ -22,7 +22,7 @@
             <ng-template #body let-configuracion let-expanded="expanded" pTemplate="body">
                 <tr>
                     <td class="px-4 py-2 whitespace-nowrap text-center">
-                        <p-button type="button" [pRowToggler]="configuracion" [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" class="boton-expandir-tabla"></p-button>
+                        <p-button type="button" [pRowToggler]="configuracion" [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" class="boton-expandir-tabla" [pTooltip]="expanded ? 'Ocultar detalles' : 'Ver detalles'" tooltipPosition="top"></p-button>
                         <span class="ml-2">{{ configuracion.categoriaNombre }}</span>
                     </td>
                     <td class="whitespace-nowrap text-center">{{ configuracion.meta }}</td>
@@ -53,8 +53,8 @@
                     <td class="whitespace-nowrap text-center">{{ configuracion.updatedAt | date:'dd/MM/yyyy HH:mm' }}</td>
                     <td class="whitespace-nowrap text-center">
                         <div class="flex flex-row justify-center">
-                            <p-button icon="pi pi-pencil" class="boton-editar-tabla" (click)="editarConfiguracion(configuracion)"></p-button>
-                            <p-button icon="pi pi-trash" class="boton-eliminar-tabla" (click)="pedirConfirmacion(configuracion, $event)"></p-button>
+                            <app-button variant="editar-tabla" icon="pencil" tooltip="Editar configuración" (clicked)="editarConfiguracion(configuracion)" />
+                            <app-button variant="eliminar-tabla" icon="trash" tooltip="Eliminar configuración" (clicked)="pedirConfirmacion(configuracion, $event)" />
                         </div>
                     </td>
                 </tr>
@@ -64,7 +64,7 @@
                 <tr>
                     <td colspan="8" class="p-0">
                         <div class="p-4 bg-ui-surface rounded-lg shadow-sm border border-brand-gold-soft">
-                            <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-ui-borderSoft">
+                            <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-ui-border-soft">
                                 <div>
                                     <h3 class="text-sm font-semibold text-brand-white">Detalles de la configuración</h3>
                                     <p class="text-xs text-text-secondary">Información adicional y estado actual de la regla.</p>
@@ -73,41 +73,46 @@
                             </div>
 
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 text-sm">
-                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-borderSoft">
+                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-border-soft">
                                     <span class="text-xs uppercase tracking-wide text-text-muted">Categoría</span>
                                     <span class="font-medium text-brand-white">{{ configuracion.categoriaNombre }}</span>
                                 </div>
-                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-borderSoft">
+                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-border-soft">
                                     <span class="text-xs uppercase tracking-wide text-text-muted">Ruleta asignada</span>
                                     <span class="font-medium text-brand-white">{{ configuracion.ruletaNombre || 'Sin asignar' }}</span>
                                 </div>
-                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-borderSoft">
+                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-border-soft">
                                     <span class="text-xs uppercase tracking-wide text-text-muted">Meta</span>
                                     <span class="font-medium text-brand-white">{{ configuracion.meta }} puntos</span>
                                 </div>
-                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-borderSoft">
+                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-border-soft">
                                     <span class="text-xs uppercase tracking-wide text-text-muted">ID</span>
                                     <span class="font-medium text-brand-white">#{{ configuracion.configuracionId }}</span>
                                 </div>
-                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-borderSoft">
+                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-border-soft">
                                     <span class="text-xs uppercase tracking-wide text-text-muted">Mostrar siempre</span>
                                     <app-status-badge type="boolean" [value]="configuracion.mostrarSiempre" trueLabel="Sí" falseLabel="No" />
                                 </div>
-                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-borderSoft">
+                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-border-soft">
                                     <span class="text-xs uppercase tracking-wide text-text-muted">Crear tarjeta automática</span>
                                     <app-status-badge type="boolean" [value]="configuracion.crearTarjetaAutomatica" trueLabel="Sí" falseLabel="No" />
                                 </div>
-                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-borderSoft">
+                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-border-soft">
                                     <span class="text-xs uppercase tracking-wide text-text-muted">Última actualización</span>
                                     <span class="font-medium text-brand-white">{{ configuracion.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
                                 </div>
-                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-borderSoft">
+                                <div class="flex flex-col gap-1 rounded-lg bg-ui-card p-3 border border-ui-border-soft">
                                     <span class="text-xs uppercase tracking-wide text-text-muted">Creado</span>
                                     <span class="font-medium text-brand-white">{{ configuracion.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
                                 </div>
                             </div>
                         </div>
                     </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="9"><app-empty-state icono="sliders-h" mensaje="Aún no hay configuraciones registradas." /></td>
                 </tr>
             </ng-template>
         </p-table>

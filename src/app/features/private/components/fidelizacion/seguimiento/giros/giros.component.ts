@@ -11,11 +11,12 @@ import { RuletaService } from '@/app/core/services/ruleta/ruleta.service';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { GiroTableComponent } from './giro-table/giro-table.component';
 import { of } from 'rxjs';
+import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 
 @Component({
     selector: 'app-giros',
     standalone: true,
-    imports: [CommonModule, FiltrosComponent, GiroTableComponent],
+    imports: [CommonModule, FiltrosComponent, GiroTableComponent, PageHeaderComponent],
     templateUrl: './giros.html',
 })
 export class GirosComponent implements OnInit {

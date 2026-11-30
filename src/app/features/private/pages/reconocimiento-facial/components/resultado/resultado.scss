@@ -15,19 +15,21 @@
   --sep: rgb(var(--color-ui-border-soft));
 }
 
-/* ── Layout principal: foto+gráfico izquierda | datos derecha ── */
+/* ── Layout principal: foto izquierda | cortes recomendados derecha ── */
 .resultado-layout{
   display:grid;
-  grid-template-columns:280px 1fr;
-  gap:16px;
+  grid-template-columns:300px 1fr;
+  gap:24px;
   align-items:start;
 }
 
-/* Columna izquierda: foto y gráfico apilados */
+/* Columna izquierda: foto (sticky en desktop) */
 .col-visual {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  position: sticky;
+  top: 1.5rem;
 }
 
 /* Columna derecha: todos los datos */
@@ -325,11 +327,9 @@
   font-weight: 500;
 }
 
-/* ── Contenedor de cortes ── */
+/* ── Contenedor de cortes (columna derecha) ── */
 .cortes-container {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--sep);
+  min-width: 0;
 }
 
 .cortes-container h2 {
@@ -342,9 +342,14 @@
 }
 
 /* ── Responsivo ── */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .resultado-layout {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .col-visual {
+    position: static;
   }
 
   .ratios-grid,
@@ -360,31 +365,12 @@
   }
 }
 
-.cortes-container {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(201, 162, 39, 0.12);
-}
-
-.cortes-container h2 {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(240, 236, 224, 0.35);
-  margin-bottom: 0.875rem;
-}
-
-/* ← ESTO es lo que faltaba */
+/* ← Lista vertical de cortes */
 .cortes-grid{
     display:flex;
     flex-direction:column;
     gap:12px;
 }
-
-@media (max-width: 900px) { .cortes-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 640px) { .cortes-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 380px) { .cortes-grid { grid-template-columns: 1fr; } }
 
 .paginacion {
   display: flex;

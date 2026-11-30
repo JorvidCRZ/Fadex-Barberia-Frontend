@@ -1,39 +1,40 @@
-
-<div class="flex flex-col gap-6 mt-5">
-    <aside class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between px-6 py-4 border-b border-brand-gold-soft bg-brand-black rounded-xl">
-        <h1 class="text-lg font-semibold text-brand-gold text-center md:text-start"><i class="pi" [class]="icono"></i> {{ texto }}</h1>
-        <button pButton label="Nueva tarjeta" icon="pi pi-plus" class="p-button-sm boton-primary" (click)="abrirCrear()"></button>
-    </aside>
-    <app-filtros [fields]="filtrosFields" [titulo]="texto" [text]="texto" [acordeon]="true" (buscar)="onBuscar($event)" (limpiar)="onLimpiar()"/>
+<div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h2 class="m-0 text-lg font-semibold text-text-primary">Tarjetas de fidelización</h2>
+            <p class="m-0 mt-1 text-sm text-text-muted">Administra el progreso y los ciclos de tus clientes.</p>
+        </div>
+        <app-button variant="primary" size="sm" icon="plus" label="Nueva tarjeta" (clicked)="abrirCrear()" />
+    </div>
+    <app-filtros [fields]="filtrosFields" [titulo]="texto" [text]="texto" [acordeon]="true" [abierto]="false" (buscar)="onBuscar($event)" (limpiar)="onLimpiar()" />
     <app-tarjeta-table [tarjetas]="tarjetas" [cargado]="cargado" [totalRecords]="totalRecords" [rows]="rows" (lazyLoad)="onLazyLoad($event)" (estado)="onCambiarEstado($event)" (eliminar)="eliminarTarjeta($event)" (verPreview)="verPreview($event)" />
 </div>
 
-<p-dialog [(visible)]="mostrarForm" [modal]="true" [dismissableMask]="true" [closable]="true" [style]="{ width: '100vw', maxWidth: '50rem'}">
+<app-modal [(visible)]="mostrarForm" titulo="Nueva tarjeta" mode="crear" icono="pi-id-card" maxWidth="50rem">
     @if (mostrarForm) {
-        <ng-template pTemplate="header">
-            <app-dialog-header icono="pi-id-card" title="Nueva tarjeta" mode="crear" />
-        </ng-template>
-        <app-tarjeta-form [categorias]="categorias"  [resetTrigger]="resetFormTrigger" (guardar)="guardarTarjeta($event)" (cancelarEvento)="cerrarForm()" />
+        <app-tarjeta-form [categorias]="categorias" [resetTrigger]="resetFormTrigger" (guardar)="guardarTarjeta($event)" (cancelarEvento)="cerrarForm()" />
     }
-</p-dialog>
+</app-modal>
 
-<p-dialog [(visible)]="mostrarPreview" [modal]="true" [dismissableMask]="true" [closable]="true" [style]="{ width: '100vw', maxWidth: '48rem' }">
-    <ng-template pTemplate="header">
-        <div class="flex w-full items-center justify-between pr-2">
-            <app-dialog-header icono="pi-id-card" title="Vista previa de la tarjeta" mode="ver" />
-            <button pButton [label]="variantePreview === 'admin' ? 'Ver como cliente' : 'Ver como admin'" icon="pi pi-eye" class="boton-ver" (click)="cambiarVariantePreview()"></button>
-        </div>
-    </ng-template>
-
+<app-modal [(visible)]="mostrarPreview" titulo="Vista previa de la tarjeta" mode="ver" icono="pi-id-card" maxWidth="48rem">
     @if (tarjetaSeleccionada) {
-        @if (variantePreview === 'admin') {
-        <app-tarjeta-admin [tarjetas]="tarjetasPreview" [clienteNombre]="clienteNombrePreview" />
-        } @else {
-        <div class="flex flex-col gap-4">
-            @for (t of tarjetasPreview; track t.id) {
-            <app-tarjeta-cliente [tarjeta]="t" [soloLectura]="true" />
-            }
+        <div class="mb-4 flex justify-end">
+            <app-button
+                variant="ver"
+                size="sm"
+                icon="eye"
+                [label]="variantePreview === 'admin' ? 'Ver como cliente' : 'Ver como admin'"
+                (clicked)="cambiarVariantePreview()"
+            />
         </div>
+        @if (variantePreview === 'admin') {
+            <app-tarjeta-admin [tarjetas]="tarjetasPreview" [clienteNombre]="clienteNombrePreview" />
+        } @else {
+            <div class="flex flex-col gap-4">
+                @for (t of tarjetasPreview; track t.id) {
+                    <app-tarjeta-cliente [tarjeta]="t" [soloLectura]="true" />
+                }
+            </div>
         }
     }
-</p-dialog>
+</app-modal>

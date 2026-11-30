@@ -1,32 +1,31 @@
 import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TreeNode } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { MessageModule } from 'primeng/message';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TreeSelectModule } from 'primeng/treeselect';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { DialogModule } from 'primeng/dialog';
 import { FidelizacionReglaResponse, FidelizacionReglaRequest, TipoAlcanceFidelizacion } from '@/app/core/models/fidelizacion/regla.model';
 import { Categoria } from '@/app/core/models/catalogos/categorias.model';
 import { campoInvalido, marcarFormulario } from '@/app/shared/utils/form-utils.component';
 import { ProductoSelectorComponent } from '@/app/shared/components/selector/producto-selector/producto-selector.component';
 import { ServicioSelectorComponent } from '@/app/shared/components/selector/servicio-selector/servicio-selector.component';
-import { DialogHeaderComponent } from '@/app/shared/components/dialog-header/dialog-header.component';
 import { ProductoService } from '@/app/core/services/catalogos/producto.service';
 import { ServicioService } from '@/app/core/services/catalogos/servicio.service';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { Producto } from '@/app/core/models/catalogos/productos.model';
 import { Servicio } from '@/app/core/models/catalogos/servicios.model';
 import { of } from 'rxjs';
+import { ButtonComponent } from '@/app/shared/components/button/button.component';
+import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
 @Component({
     standalone: true,
     selector: 'app-regla-form',
     imports: [
-        ReactiveFormsModule, SelectModule, CheckboxModule, TreeSelectModule, ButtonModule, MessageModule, InputNumberModule,
-        DialogModule, ProductoSelectorComponent, ServicioSelectorComponent, DialogHeaderComponent
+        ReactiveFormsModule, SelectModule, CheckboxModule, TreeSelectModule, MessageModule, InputNumberModule,
+        ProductoSelectorComponent, ServicioSelectorComponent, ButtonComponent, ModalComponent
     ],
     templateUrl: './regla-form.html',
 })
