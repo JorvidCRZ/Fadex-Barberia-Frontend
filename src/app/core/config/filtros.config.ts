@@ -79,6 +79,16 @@ export const FILTROS_REPORTE: FilterField<ReporteFiltro>[] = [
     { key: 'hasta', label: 'Hasta', type: 'date', placeholder: 'Fecha fin' },
     { key: 'barberoId', label: 'Barbero', type: 'select', placeholder: 'Seleccione barbero', options: [] },
     { key: 'servicioId', label: 'Servicio', type: 'select', placeholder: 'Seleccione servicio', options: [] },
+    {
+        key: 'estado', label: 'Estado', type: 'select', placeholder: 'Seleccione estado',
+        options: [
+            { label: 'Pendiente pago', value: 'PENDIENTE_PAGO' },
+            { label: 'Confirmada', value: 'CONFIRMADA' },
+            { label: 'Finalizada', value: 'FINALIZADA' },
+            { label: 'Cancelada', value: 'CANCELADA' },
+            { label: 'No asistió', value: 'NO_ASISTIO' },
+        ]
+    },
 ];
 export const FILTROS_METRICAS: FilterField<MetricasFiltro>[] = [
     { key: 'fechaInicio', label: 'Desde', type: 'date', placeholder: 'Fecha inicio' },
