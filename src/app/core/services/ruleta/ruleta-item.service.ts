@@ -20,6 +20,10 @@ export class RuletaItemService {
         return this.http.get<ApiResponse<RuletaItemResponse>>(`${this.apiUrl}/${id}`);
     }
 
+    obtenerItemsActivosPorRuleta(ruletaId: number) {
+        return this.http.get<ApiResponse<PageResponse<RuletaItemResponse> | RuletaItemResponse[]>>(`${this.apiUrl}/activo/${ruletaId}`);
+    }
+
     crearItem(data: RuletaItemRequest, imagen?: File) {
         return this.http.post<ApiResponse<RuletaItemResponse>>(this.apiUrl, buildFormData('data', data, imagen ? [imagen] : undefined, 'imagen'));
     }

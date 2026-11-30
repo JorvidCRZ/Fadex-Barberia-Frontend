@@ -16,7 +16,6 @@ import { ServicioService } from '@/app/core/services/catalogos/servicio.service'
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { Producto } from '@/app/core/models/catalogos/productos.model';
 import { Servicio } from '@/app/core/models/catalogos/servicios.model';
-import { of } from 'rxjs';
 import { ButtonComponent } from '@/app/shared/components/button/button.component';
 import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
@@ -41,17 +40,6 @@ export class ReglaFormComponent implements OnChanges, OnInit {
     private productoService = inject(ProductoService);
     private servicioService = inject(ServicioService);
     private notify = inject(NotificationService);
-
-    // Mock Data
-    private mockProductos: Producto[] = [
-        { id: 1, nombre: 'Pomada Modeladora', precio: 25, idCategoria: 1, descripcion: '', stock: 0, estado: true, publicado: true, nombreCategoria: 'Categoria 1', urlsMultimedia: [] },
-        { id: 2, nombre: 'Aceite para Barba', precio: 30, idCategoria: 1, descripcion: '', stock: 0, estado: true, publicado: true, nombreCategoria: 'Categoria 1', urlsMultimedia: [] },
-    ];
-
-    private mockServicios: Servicio[] = [
-        { servicioId: 1, nombre: 'Corte Clásico', precio: 15, categoriaId: 1, categoriaNombre: 'Cat 1', duracion: 30, publicado: true, estado: true, urlsMultimedia: [] },
-        { servicioId: 2, nombre: 'Afeitado Tradicional', precio: 10, categoriaId: 1, categoriaNombre: 'Cat 1', duracion: 30, publicado: true, estado: true, urlsMultimedia: [] },
-    ];
 
     formSubmitted = false;
     reglaForm!: FormGroup;
@@ -152,8 +140,7 @@ export class ReglaFormComponent implements OnChanges, OnInit {
 
     private cargarSeleccionExistente(): void {
         if (this.regla?.productoId) {
-            const prod = this.mockProductos.find(p => p.id === this.regla?.productoId);
-            of({ data: prod || this.mockProductos[0] }).subscribe({
+            this.productoService.buscarProductoPorId(this.regla.productoId).subscribe({
                 next: resp => {
                     this.productoSeleccionado = resp.data;
                     this.cd.detectChanges();
@@ -163,8 +150,7 @@ export class ReglaFormComponent implements OnChanges, OnInit {
         }
 
         if (this.regla?.servicioId) {
-            const serv = this.mockServicios.find(s => s.servicioId === this.regla?.servicioId);
-            of({ data: serv || this.mockServicios[0] }).subscribe({
+            this.servicioService.obtenerServicioPorId(this.regla.servicioId).subscribe({
                 next: resp => {
                     this.servicioSeleccionado = resp.data;
                     this.cd.detectChanges();

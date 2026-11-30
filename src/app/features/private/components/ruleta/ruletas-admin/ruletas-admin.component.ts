@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { RuletaService } from '@/app/core/services/ruleta/ruleta.service';
 import { RuletaItemService } from '@/app/core/services/ruleta/ruleta-item.service';
-import { RuletaResponse, RuletaRequest, RuletaFiltro, TipoRuleta } from '@/app/core/models/ruleta/ruleta.model';
-import { RuletaItemResponse, RuletaItemRequest, RuletaItemFiltro, TipoPremio } from '@/app/core/models/ruleta/ruleta-item.model';
+import { RuletaResponse, RuletaRequest, RuletaFiltro } from '@/app/core/models/ruleta/ruleta.model';
+import { RuletaItemResponse, RuletaItemRequest, RuletaItemFiltro } from '@/app/core/models/ruleta/ruleta-item.model';
 import { SearchBarComponent } from '@/app/shared/components/search-bar/search-bar.component';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { TabsModule } from 'primeng/tabs';
@@ -19,7 +19,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RuletaConfiguracionesComponent } from './ruleta-configuraciones/ruleta-configuraciones.component';
 import { FILTROS_ITEM, FILTROS_RULETA } from '@/app/core/config/filtros.config';
 import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.component';
-import { of } from 'rxjs';
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { ButtonComponent } from '@/app/shared/components/button/button.component';
 import { ModalComponent } from '@/app/shared/components/modal/modal.component';
@@ -43,18 +42,6 @@ export class RuletasAdminComponent implements OnInit {
   private ruletaItemService = inject(RuletaItemService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-
-  // Mock Data
-  private mockRuletas: RuletaResponse[] = [
-    { ruletaId: 1, nombre: 'Ruleta Clásica', descripcion: 'Ruleta básica de premios', tipo: TipoRuleta.GENERAL, activa: true, incrementoPorGiro: 0.02, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-    { ruletaId: 2, nombre: 'Ruleta VIP', descripcion: 'Premios exclusivos para VIP', tipo: TipoRuleta.FIDELIZACION, activa: true, incrementoPorGiro: 0.05, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-  ];
-
-  private mockItems: RuletaItemResponse[] = [
-    { itemId: 1, ruletaId: 1, nombre: 'Corte Gratis', tipoPremio: TipoPremio.SERVICIO, esPremioMayor: false, imagenUrl: '', ordenDisplay: 1, activo: true, probabilidad: 0.1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-    { itemId: 2, ruletaId: 1, nombre: 'Pomada', tipoPremio: TipoPremio.PRODUCTO, esPremioMayor: false, imagenUrl: '', ordenDisplay: 2, activo: true, probabilidad: 0.2, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-    { itemId: 3, ruletaId: 2, nombre: 'Súper Premio', tipoPremio: TipoPremio.SERVICIO, esPremioMayor: true, imagenUrl: '', ordenDisplay: 1, activo: true, probabilidad: 0.05, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-  ];
 
   icono = 'pi-refresh';
   activeTab = 'ruletas';
@@ -105,15 +92,7 @@ export class RuletasAdminComponent implements OnInit {
 
   cargarRuletas(page: number, size: number): void {
     this.cargadoRuletas = false;
-
-    let filtered = [...this.mockRuletas];
-    if (this.filtroRuleta.nombre) {
-        filtered = filtered.filter(r => r.nombre.toLowerCase().includes(this.filtroRuleta.nombre!.toLowerCase()));
-    }
-
-    const content = filtered.slice(page * size, (page + 1) * size);
-
-    of({ data: { content, totalElements: filtered.length } }).subscribe({
+    this.ruletaService.obtenerRuletas({ ...this.filtroRuleta, page, size }).subscribe({
       next: (resp) => {
         this.ruletas = resp.data.content;
         this.totalRuletas = resp.data.totalElements;
@@ -194,23 +173,11 @@ export class RuletasAdminComponent implements OnInit {
   }
 
   guardarRuleta(data: RuletaRequest) {
-    const nuevaRuleta: RuletaResponse = {
-      ...data,
-      ruletaId: this.mockRuletas.length > 0 ? Math.max(...this.mockRuletas.map(r => r.ruletaId)) + 1 : 1,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    const req$ = this.ruletaEnEdicion
+      ? this.ruletaService.actualizarRuleta(this.ruletaEnEdicion.ruletaId, data)
+      : this.ruletaService.crearRuleta(data);
 
-    if (this.ruletaEnEdicion) {
-      const index = this.mockRuletas.findIndex(r => r.ruletaId === this.ruletaEnEdicion!.ruletaId);
-      if (index !== -1) {
-        this.mockRuletas[index] = { ...this.mockRuletas[index], ...data, updatedAt: new Date().toISOString() };
-      }
-    } else {
-      this.mockRuletas.push(nuevaRuleta);
-    }
-
-    of({ message: 'Ruleta guardada correctamente', data: nuevaRuleta }).subscribe({
+    req$.subscribe({
       next: (resp) => {
         this.notify.showSuccess(resp.message);
         this.cargarRuletas(0, this.rows);
@@ -225,8 +192,7 @@ export class RuletasAdminComponent implements OnInit {
   }
 
   eliminarRuleta(ruleta: RuletaResponse) {
-    this.mockRuletas = this.mockRuletas.filter(r => r.ruletaId !== ruleta.ruletaId);
-    of({ message: 'Ruleta eliminada correctamente' }).subscribe({
+    this.ruletaService.eliminarRuleta(ruleta.ruletaId).subscribe({
       next: (resp) => {
         this.notify.showSuccess(resp.message);
         if (this.ruletaSeleccionada?.ruletaId === ruleta.ruletaId) {
@@ -249,11 +215,10 @@ export class RuletasAdminComponent implements OnInit {
     if (!this.ruletaSeleccionada) return;
     this.cargadoItems = false;
 
-    let filtered = this.mockItems.filter(item => item.ruletaId === this.ruletaSeleccionada!.ruletaId);
-
-    of({ data: { content: filtered, totalElements: filtered.length } }).subscribe({
+    this.ruletaItemService.obtenerItems({ ...this.filtroItem, ruletaId: this.ruletaSeleccionada.ruletaId, page: 0, size: 100 }).subscribe({
       next: (resp) => {
         this.items = resp.data.content;
+        this.actualizarStats();
         this.cargadoItems = true;
         this.cd.detectChanges();
       },
@@ -281,25 +246,12 @@ export class RuletasAdminComponent implements OnInit {
   }
 
   guardarItem(event: { data: RuletaItemRequest, imagen?: File | null }) {
-    const { data } = event;
-    const nuevoItem: RuletaItemResponse = {
-      ...data,
-      itemId: this.mockItems.length > 0 ? Math.max(...this.mockItems.map(i => i.itemId)) + 1 : 1,
-      imagenUrl: '',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    const { data, imagen } = event;
+    const req$ = this.itemEnEdicion
+      ? this.ruletaItemService.actualizarItem(this.itemEnEdicion.itemId, data, imagen ?? undefined)
+      : this.ruletaItemService.crearItem(data, imagen ?? undefined);
 
-    if (this.itemEnEdicion) {
-      const index = this.mockItems.findIndex(i => i.itemId === this.itemEnEdicion!.itemId);
-      if (index !== -1) {
-        this.mockItems[index] = { ...this.mockItems[index], ...data, updatedAt: new Date().toISOString() };
-      }
-    } else {
-      this.mockItems.push(nuevoItem);
-    }
-
-    of({ message: 'Ítem guardado correctamente' }).subscribe({
+    req$.subscribe({
       next: (resp) => {
         this.notify.showSuccess(resp.message);
         this.cargarItems();
@@ -311,8 +263,7 @@ export class RuletasAdminComponent implements OnInit {
   }
 
   eliminarItem(item: RuletaItemResponse) {
-    this.mockItems = this.mockItems.filter(i => i.itemId !== item.itemId);
-    of({ message: 'Ítem eliminado correctamente' }).subscribe({
+    this.ruletaItemService.eliminarItem(item.itemId).subscribe({
       next: (resp) => {
         this.notify.showSuccess(resp.message);
         this.cargarItems();
@@ -332,11 +283,11 @@ export class RuletasAdminComponent implements OnInit {
   }
 
   private actualizarStats(): void {
-    const activas = this.mockRuletas.filter(ruleta => ruleta.activa).length;
+    const activas = this.ruletas.filter(ruleta => ruleta.activa).length;
     this.stats = [
-      { title: 'Total ruletas', value: this.mockRuletas.length, icon: 'pi pi-refresh', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+      { title: 'Total ruletas', value: this.totalRuletas, icon: 'pi pi-refresh', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
       { title: 'Ruletas activas', value: activas, icon: 'pi pi-check-circle', accentClass: 'bg-green-500', accentTextClass: 'text-green-400', iconBgClass: 'bg-green-500/10' },
-      { title: 'Premios configurados', value: this.mockItems.length, icon: 'pi pi-gift', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+      { title: 'Premios configurados', value: this.items.length, icon: 'pi pi-gift', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
       { title: 'Ruleta seleccionada', value: this.ruletaSeleccionada?.nombre ?? 'Ninguna', icon: 'pi pi-id-card', accentClass: 'bg-blue-500', accentTextClass: 'text-blue-400', iconBgClass: 'bg-blue-500/10' },
     ];
   }

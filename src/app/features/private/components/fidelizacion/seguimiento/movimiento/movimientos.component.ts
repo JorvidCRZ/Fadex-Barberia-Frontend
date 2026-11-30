@@ -3,14 +3,13 @@ import { CommonModule } from '@angular/common';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { FidelizacionMovimientoService } from '@/app/core/services/fidelizacion/movimiento.service';
-import { Movimiento, MovimientoFiltro, MovimientoRequest, Origen } from '@/app/core/models/fidelizacion/movimiento.model';
+import { Movimiento, MovimientoFiltro, MovimientoRequest } from '@/app/core/models/fidelizacion/movimiento.model';
 import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.component';
 import { FILTROS_MOVIMIENTO } from '@/app/core/config/filtros.config';
 import { MovimientoTableComponent } from './movimiento-table/movimiento-table.component';
 import { MovimientoFormComponent } from './movimiento-form/movimiento-form.component';
 import { ClienteService } from '@/app/core/services/gestion/cliente.service';
 import { FidelizacionTarjetaService } from '@/app/core/services/fidelizacion/tarjeta.service';
-import { of } from 'rxjs';
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { ButtonComponent } from '@/app/shared/components/button/button.component';
 import { ModalComponent } from '@/app/shared/components/modal/modal.component';
@@ -27,23 +26,6 @@ export class MovimientosAdminComponent implements OnInit {
     private clienteService = inject(ClienteService);
     private tarjetaService = inject(FidelizacionTarjetaService);
     private movimientoService = inject(FidelizacionMovimientoService);
-
-    // Mock Data
-    private mockMovimientos: Movimiento[] = [
-        { id: 1, clienteId: 101, tarjetaId: 1, puntos: 100, origen: Origen.VENTA, idOrigen: 10, descripcion: 'Bonificación bienvenida', clienteNombre: 'Juan Pérez', createdAt: new Date().toISOString() },
-        { id: 2, clienteId: 101, tarjetaId: 1, puntos: -50, origen: Origen.AJUSTE, idOrigen: 11, descripcion: 'Canje de premio', clienteNombre: 'Juan Pérez', createdAt: new Date().toISOString() },
-        { id: 3, clienteId: 102, tarjetaId: 2, puntos: 200, origen: Origen.VENTA, idOrigen: 12, descripcion: 'Compra de producto', clienteNombre: 'María López', createdAt: new Date().toISOString() },
-    ];
-
-    private mockClientes = [
-        { clienteId: 101, persona: { nombre: 'Juan', apellido: 'Pérez' } },
-        { clienteId: 102, persona: { nombre: 'María', apellido: 'López' } },
-    ];
-
-    private mockTarjetas = [
-        { id: 1, categoriaNombre: 'Platino' },
-        { id: 2, categoriaNombre: 'Oro' },
-    ];
 
     movimientos: Movimiento[] = [];
     cargado = false;
@@ -63,18 +45,7 @@ export class MovimientosAdminComponent implements OnInit {
 
     cargarMovimientos(page: number, size: number): void {
         this.cargado = false;
-
-        let filtered = [...this.mockMovimientos];
-        if (this.filtro.clienteId) {
-            filtered = filtered.filter(m => m.clienteId === this.filtro.clienteId);
-        }
-        if (this.filtro.tarjetaId) {
-            filtered = filtered.filter(m => m.tarjetaId === this.filtro.tarjetaId);
-        }
-
-        const content = filtered.slice(page * size, (page + 1) * size);
-
-        of({ data: { content, totalElements: filtered.length } }).subscribe({
+        this.movimientoService.obtenerMovimientos({ ...this.filtro, page, size }).subscribe({
             next: (resp) => {
                 this.movimientos = resp.data.content;
                 this.totalRecords = resp.data.totalElements;
@@ -114,15 +85,7 @@ export class MovimientosAdminComponent implements OnInit {
     }
 
     guardarAjuste(data: MovimientoRequest): void {
-        const nuevoMovimiento = {
-            id: this.mockMovimientos.length + 1,
-            ...data,
-            fecha: new Date().toISOString(),
-            usuarioId: 1,
-        } as any;
-        this.mockMovimientos.push(nuevoMovimiento);
-
-        of({ message: 'Movimiento creado correctamente' }).subscribe({
+        this.movimientoService.crearMovimiento(data).subscribe({
             next: (resp) => {
                 this.notify.showSuccess(resp.message);
                 this.cerrarForm();
@@ -133,8 +96,7 @@ export class MovimientosAdminComponent implements OnInit {
     }
 
     eliminarMovimiento(movimiento: Movimiento): void {
-        this.mockMovimientos = this.mockMovimientos.filter(m => m.id !== movimiento.id);
-        of({ message: 'Movimiento eliminado correctamente' }).subscribe({
+        this.movimientoService.eliminarMovimiento(movimiento.id).subscribe({
             next: (resp) => {
                 this.notify.showSuccess(resp.message);
                 this.cargarMovimientos(0, this.rows);
@@ -145,14 +107,25 @@ export class MovimientosAdminComponent implements OnInit {
 
 
     cargarFiltros() {
-        of({ data: { content: this.mockClientes } }).subscribe(resp => {
-            const opciones = resp.data.content.map(c => ({label: c.persona.nombre + ' ' + c.persona.apellido,value: c.clienteId}));
-            this.filtrosFields = this.filtrosFields.map(f =>f.key === 'clienteId'? { ...f, options: opciones }: f);
+        this.clienteService.listar(0, 1000).subscribe({
+            next: resp => {
+                const opciones = resp.data.content.map(c => ({ label: c.persona.nombre + ' ' + c.persona.apellido, value: c.clienteId }));
+                this.filtrosFields = this.filtrosFields.map(f => f.key === 'clienteId' ? { ...f, options: opciones } : f);
+                this.cd.detectChanges();
+            },
+            error: err => this.notify.showHttpError(err.message),
         });
 
-        of({ data: { content: this.mockTarjetas } }).subscribe(resp => {
-            const opciones = resp.data.content.map(t => ({label: t.categoriaNombre, value: t.id}));
-            this.filtrosFields = this.filtrosFields.map(f =>f.key === 'tarjetaId'? { ...f, options: opciones }: f);
+        this.tarjetaService.obtenerTarjetas({ page: 0, size: 1000 }).subscribe({
+            next: resp => {
+                const opciones = resp.data.content.map(t => ({
+                    label: t.clienteNombreCompleto ? `${t.clienteNombreCompleto} - ${t.categoriaNombre}` : t.categoriaNombre,
+                    value: t.id
+                }));
+                this.filtrosFields = this.filtrosFields.map(f => f.key === 'tarjetaId' ? { ...f, options: opciones } : f);
+                this.cd.detectChanges();
+            },
+            error: err => this.notify.showHttpError(err.message),
         });
     }
 }

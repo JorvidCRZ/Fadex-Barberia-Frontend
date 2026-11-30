@@ -54,11 +54,11 @@ export const ADMIN_MENU = [
         permission: 'USUARIO_READ_ALL',
       }
       ,
-      {
-        label: 'Sueldos',
-        icon: 'pi pi-money-bill',
-        routerLink: ['gestion/sueldos'],
-      },
+      // {
+        //label: 'Sueldos',
+        //icon: 'pi pi-money-bill',
+      //  routerLink: ['gestion/sueldos'],
+     // },
     ],
   },
 

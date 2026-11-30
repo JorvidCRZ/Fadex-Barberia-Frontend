@@ -7,12 +7,11 @@ import { ReglaTableComponent } from './regla-table/regla-table.component';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { CategoriaService } from '@/app/core/services/catalogos/categoria.service';
 import { FidelizacionReglaService } from '@/app/core/services/fidelizacion/regla.service';
-import { FidelizacionReglaResponse, FidelizacionReglaRequest, FidelizacionReglaFiltro, TipoAlcanceFidelizacion } from '@/app/core/models/fidelizacion/regla.model';
-import { Categoria, CategoriaTipo } from '@/app/core/models/catalogos/categorias.model';
+import { FidelizacionReglaResponse, FidelizacionReglaRequest, FidelizacionReglaFiltro } from '@/app/core/models/fidelizacion/regla.model';
+import { Categoria } from '@/app/core/models/catalogos/categorias.model';
 import { FILTROS_REGLA } from '@/app/core/config/filtros.config';
 import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.component';
 import { buildCategoryTree } from '@/app/shared/utils/buildCategoryTree.component';
-import { of } from 'rxjs';
 import { ButtonComponent } from '@/app/shared/components/button/button.component';
 import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 import { StatsComponent } from '@/app/shared/components/stats/stats.component';
@@ -29,21 +28,6 @@ export class ReglasComponent implements OnInit {
     private notify = inject(NotificationService);
     private reglaService = inject(FidelizacionReglaService);
     private categoriaService = inject(CategoriaService);
-
-    // Mock Data
-    private mockReglas: FidelizacionReglaResponse[] = [
-        { reglaId: 1, categoriaId: 1, categoriaNombre: 'Corte', tipoAlcance: TipoAlcanceFidelizacion.CATEGORIA, puntos: 10, activo: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { reglaId: 2, categoriaId: 2, categoriaNombre: 'Barba', tipoAlcance: TipoAlcanceFidelizacion.CATEGORIA, puntos: 20, activo: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { reglaId: 3, categoriaId: 1, categoriaNombre: 'Corte', tipoAlcance: TipoAlcanceFidelizacion.SERVICIO, servicioId: 10, servicioNombre: 'Corte Clásico', puntos: 50, activo: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { reglaId: 4, categoriaId: 3, categoriaNombre: 'Tratamientos', tipoAlcance: TipoAlcanceFidelizacion.PRODUCTO, productoId: 20, productoNombre: 'Mascarilla Facial', puntos: 15, activo: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { reglaId: 5, categoriaId: 2, categoriaNombre: 'Barba', tipoAlcance: TipoAlcanceFidelizacion.CATEGORIA, puntos: 100, activo: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-    ];
-
-    private mockCategorias: any[] = [
-        { id: 1, nombre: 'Corte', subcategorias: [], tipo: CategoriaTipo.SERVICIO, descripcion: '', estado: true, padreId: null, padreNombre: '' },
-        { id: 2, nombre: 'Barba', subcategorias: [], tipo: CategoriaTipo.SERVICIO, descripcion: '', estado: true, padreId: null, padreNombre: '' },
-        { id: 3, nombre: 'Tratamientos', subcategorias: [], tipo: CategoriaTipo.SERVICIO, descripcion: '', estado: true, padreId: null, padreNombre: '' },
-    ];
 
     reglaSeleccionada: FidelizacionReglaResponse | null = null;
     filtro: Partial<FidelizacionReglaFiltro> = {};
@@ -67,18 +51,7 @@ export class ReglasComponent implements OnInit {
 
     cargarReglas(page: number, size: number): void {
         this.cargado = false;
-
-        let filtered = [...this.mockReglas];
-        if (this.filtro.categoriaId) {
-            filtered = filtered.filter(r => r.categoriaId === this.filtro.categoriaId);
-        }
-        if (this.filtro.activo !== undefined) {
-            filtered = filtered.filter(r => r.activo === this.filtro.activo);
-        }
-
-        const content = filtered.slice(page * size, (page + 1) * size);
-
-        of({ data: { content, totalElements: filtered.length } }).subscribe({
+        this.reglaService.obtenerReglas({ ...this.filtro, page, size }).subscribe({
             next: (resp) => {
                 this.reglas = resp.data.content;
                 this.totalRecords = resp.data.totalElements;
@@ -116,26 +89,11 @@ export class ReglasComponent implements OnInit {
     }
 
     guardarRegla(data: FidelizacionReglaRequest) {
-        let resp;
-        if (this.reglaSeleccionada) {
-            const index = this.mockReglas.findIndex(r => r.reglaId === this.reglaSeleccionada!.reglaId);
-            if (index !== -1) {
-                this.mockReglas[index] = { ...this.mockReglas[index], ...data } as any;
-            }
-            resp = of({ message: 'Regla actualizada correctamente' });
-        } else {
-            const newRegla = {
-                reglaId: this.mockReglas.length + 1,
-                ...data,
-                categoriaNombre: 'Categoria Mock',
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString()
-            } as any;
-            this.mockReglas.push(newRegla);
-            resp = of({ message: 'Regla creada correctamente' });
-        }
+        const req$ = this.reglaSeleccionada
+            ? this.reglaService.actualizarRegla(this.reglaSeleccionada.reglaId, data)
+            : this.reglaService.crearRegla(data);
 
-        resp.subscribe({
+        req$.subscribe({
             next: (res) => {
                 this.notify.showSuccess(res.message);
                 this.cargarReglas(0, this.rows);
@@ -147,8 +105,7 @@ export class ReglasComponent implements OnInit {
     }
 
     eliminarRegla(regla: FidelizacionReglaResponse) {
-        this.mockReglas = this.mockReglas.filter(r => r.reglaId !== regla.reglaId);
-        of({ message: 'Regla eliminada correctamente' }).subscribe({
+        this.reglaService.eliminarRegla(regla.reglaId).subscribe({
             next: (resp) => {
                 this.notify.showSuccess(resp.message);
                 this.cargarReglas(0, this.rows);
@@ -162,25 +119,24 @@ export class ReglasComponent implements OnInit {
         if (!regla) return;
         const estadoAnterior = regla.activo;
         regla.activo = event.activo;
-
-        const mockRegla = this.mockReglas.find(r => r.reglaId === event.id);
-        if (mockRegla) mockRegla.activo = event.activo;
         this.actualizarStats();
 
-        of({ message: 'Estado actualizado correctamente', data: regla }).subscribe({
+        this.reglaService.actualizarParcial(event.id, { campo: 'activo', valor: event.activo }).subscribe({
             next: (resp) => {
                 Object.assign(regla, resp.data);
+                this.actualizarStats();
                 this.notify.showSuccess(resp.message);
             },
             error: (err) => {
                 regla.activo = estadoAnterior;
+                this.actualizarStats();
                 this.notify.showHttpError(err.message);
             }
         });
     }
 
     private cargarCategorias(): void {
-        of({ data: { content: this.mockCategorias } }).subscribe({
+        this.categoriaService.obtenerCategoriasActivas().subscribe({
             next: (resp) => {
                 this.categorias = resp.data.content;
                 const nodos = buildCategoryTree(this.categorias);
@@ -210,12 +166,12 @@ export class ReglasComponent implements OnInit {
     }
 
     private actualizarStats(): void {
-        const activas = this.mockReglas.filter(regla => regla.activo).length;
-        const puntos = this.mockReglas.reduce((total, regla) => total + (regla.puntos ?? 0), 0);
+        const activas = this.reglas.filter(regla => regla.activo).length;
+        const puntos = this.reglas.reduce((total, regla) => total + (regla.puntos ?? 0), 0);
         this.stats = [
-            { title: 'Total reglas', value: this.mockReglas.length, icon: 'pi pi-list-check', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
+            { title: 'Total reglas', value: this.totalRecords, icon: 'pi pi-list-check', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
             { title: 'Reglas activas', value: activas, icon: 'pi pi-check-circle', accentClass: 'bg-green-500', accentTextClass: 'text-green-400', iconBgClass: 'bg-green-500/10' },
-            { title: 'Reglas inactivas', value: this.mockReglas.length - activas, icon: 'pi pi-ban', accentClass: 'bg-red-500', accentTextClass: 'text-red-400', iconBgClass: 'bg-red-500/10' },
+            { title: 'Reglas inactivas', value: this.reglas.length - activas, icon: 'pi pi-ban', accentClass: 'bg-red-500', accentTextClass: 'text-red-400', iconBgClass: 'bg-red-500/10' },
             { title: 'Puntos configurados', value: puntos, icon: 'pi pi-star', accentClass: 'bg-brand-gold', accentTextClass: 'text-brand-gold', iconBgClass: 'bg-brand-gold/10' },
         ];
     }

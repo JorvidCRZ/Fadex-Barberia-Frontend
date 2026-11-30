@@ -4,9 +4,8 @@ import { Chart, registerables } from 'chart.js';
 import { FidelizacionDashboardAdminResponse } from '@/app/core/models/fidelizacion/dashboard.model';
 import { NotificationService } from '@/app/core/services/common/notification.service';
 import { GiroPorSemana, MovimientoPorSemana } from '@/app/core/models/ruleta/giro.model';
+import { FidelizacionDashboardService } from '@/app/core/services/fidelizacion/dashboard.service';
 import { TabsModule } from 'primeng/tabs';
-import { of } from 'rxjs';
-import { EstadoRecompensa } from '@/app/core/models/ruleta/recompensa.model';
 import { StatsComponent } from '@/app/shared/components/stats/stats.component';
 import { StatsCard } from '@/app/core/models/common/card.model';
 
@@ -32,39 +31,7 @@ interface TopPremio {
 export class FidelizacionDashboardAdminComponent implements OnInit, OnDestroy {
     private notify = inject(NotificationService);
     private cd = inject(ChangeDetectorRef);
-
-    // Mock Data
-    private mockDashboardData: FidelizacionDashboardAdminResponse = {
-        totalTarjetas: 150,
-        totalGiros: 1200,
-        totalRecompensas: 450,
-        totalConfiguraciones: 12,
-        movimientosRecientes: [],
-        tarjetasPorCategoria: [
-            { categoriaId: 1, categoriaNombre: 'Platino', totalTarjetas: 50, tarjetasConGiroDisponible: 20, girosDisponibles: 200 },
-            { categoriaId: 2, categoriaNombre: 'Oro', totalTarjetas: 60, tarjetasConGiroDisponible: 30, girosDisponibles: 150 },
-            { categoriaId: 3, categoriaNombre: 'Plata', totalTarjetas: 40, tarjetasConGiroDisponible: 15, girosDisponibles: 100 },
-        ],
-        ultimasRecompensas: [
-            { id: 1, giroId: 1, clienteId: 1, clienteNombre: 'Juan Pérez', itemId: 1, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-CORTE-1001', createdAt: new Date().toISOString() },
-            { id: 2, giroId: 2, clienteId: 2, clienteNombre: 'María López', itemId: 2, itemNombre: 'Pomada Modeladora', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-POMADA-1002', createdAt: new Date().toISOString() },
-            { id: 3, giroId: 3, clienteId: 3, clienteNombre: 'Carlos Ruiz', itemId: 1, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-CORTE-1003', createdAt: new Date().toISOString() },
-        ],
-    };
-
-    private mockGirosSemana: GiroPorSemana[] = [
-        { semanaInicio: '2026-09-01', total: 45 },
-        { semanaInicio: '2026-09-08', total: 60 },
-        { semanaInicio: '2026-09-15', total: 30 },
-        { semanaInicio: '2026-09-22', total: 80 },
-    ];
-
-    private mockMovimientosSemana: MovimientoPorSemana[] = [
-        { semanaInicio: '2026-09-01', positivos: 100, negativos: 20 },
-        { semanaInicio: '2026-09-08', positivos: 150, negativos: 40 },
-        { semanaInicio: '2026-09-15', positivos: 80, negativos: 30 },
-        { semanaInicio: '2026-09-22', positivos: 200, negativos: 60 },
-    ];
+    private dashboardService = inject(FidelizacionDashboardService);
 
     @ViewChild('categoriaChart') categoriaRef!: ElementRef<HTMLCanvasElement>;
     @ViewChild('girosChart') girosRef!: ElementRef<HTMLCanvasElement>;
@@ -110,7 +77,7 @@ export class FidelizacionDashboardAdminComponent implements OnInit, OnDestroy {
 
     private cargar(): void {
         this.cargando = true;
-        of({ data: this.mockDashboardData }).subscribe({
+        this.dashboardService.obtenerDashboardAdmin().subscribe({
             next: (resp) => {
                 this.data = resp.data;
                 this.buildKpis(resp.data);
@@ -140,9 +107,9 @@ export class FidelizacionDashboardAdminComponent implements OnInit, OnDestroy {
 
     private cargarGirosPorSemana(): void {
         this.cargandoGirosPorSemana = true;
-        this.rangoUltimos30Dias();
+        const { fechaInicio, fechaFin } = this.rangoUltimos30Dias();
 
-        of({ data: this.mockGirosSemana }).subscribe({
+        this.dashboardService.obtenerGirosPorSemana(fechaInicio, fechaFin).subscribe({
             next: (resp) => {
                 this.cargandoGirosPorSemana = false;
                 this.cd.detectChanges();
@@ -158,9 +125,9 @@ export class FidelizacionDashboardAdminComponent implements OnInit, OnDestroy {
 
     private cargarMovimientosPorSemana(): void {
         this.cargandoMovimientosPorSemana = true;
-        this.rangoUltimos30Dias();
+        const { fechaInicio, fechaFin } = this.rangoUltimos30Dias();
 
-        of({ data: this.mockMovimientosSemana }).subscribe({
+        this.dashboardService.obtenerMovimientosPorSemana(fechaInicio, fechaFin).subscribe({
             next: (resp) => {
                 this.cargandoMovimientosPorSemana = false;
                 this.cd.detectChanges();
