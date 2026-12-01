@@ -15,7 +15,6 @@ import { RuletaService } from '@/app/core/services/ruleta/ruleta.service';
 import { RuletaResponse } from '@/app/core/models/ruleta/ruleta.model';
 import { buildCategoryTree } from '@/app/shared/utils/buildCategoryTree.component';
 import { ConfiguracionService } from '@/app/core/services/fidelizacion/configuracion.service';
-import { of } from 'rxjs';
 import { ButtonComponent } from '@/app/shared/components/button/button.component';
 import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
@@ -32,12 +31,6 @@ export class RuletaConfiguracionesComponent implements OnInit {
   private configuracionService = inject(ConfiguracionService);
   private categoriaService = inject(CategoriaService);
   private ruletaService = inject(RuletaService);
-
-  // Mock Data
-  private mockConfiguraciones: ConfiguracionResponse[] = [
-    { configuracionId: 1, categoriaId: 1, categoriaNombre: 'Platino', ruletaId: 1, ruletaNombre: 'Ruleta Clásica', activa: true, mostrarSiempre: true, crearTarjetaAutomatica: true, meta: 1000, girosPorMeta: 5, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-    { configuracionId: 2, categoriaId: 2, categoriaNombre: 'Oro', ruletaId: 1, ruletaNombre: 'Ruleta Clásica', activa: true, mostrarSiempre: false, crearTarjetaAutomatica: true, meta: 1000, girosPorMeta: 3, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-  ];
 
   configuracionSeleccionada: ConfiguracionResponse | null = null;
   filtro: Partial<ConfiguracionFiltro> = {};
@@ -68,14 +61,7 @@ export class RuletaConfiguracionesComponent implements OnInit {
     this.pageActual = page;
     this.cargado = false;
 
-    let filtered = [...this.mockConfiguraciones];
-    if (this.categoriaNombreFiltro) {
-        filtered = filtered.filter(c => c.categoriaNombre.toLowerCase().includes(this.categoriaNombreFiltro!.toLowerCase()));
-    }
-
-    const content = filtered.slice(page * size, (page + 1) * size);
-
-    of({ data: { content, totalElements: filtered.length } }).subscribe({
+    this.configuracionService.obtenerConfiguraciones({ ...this.filtro, page, size }).subscribe({
       next: (resp) => {
         this.configuraciones = resp.data.content;
         this.totalRecords = resp.data.totalElements;
@@ -101,8 +87,7 @@ export class RuletaConfiguracionesComponent implements OnInit {
   }
 
   eliminarConfiguracion(configuracion: ConfiguracionResponse) {
-    this.mockConfiguraciones = this.mockConfiguraciones.filter(c => c.configuracionId !== configuracion.configuracionId);
-    of({ message: 'Configuración eliminada correctamente' }).subscribe({
+    this.configuracionService.eliminarConfiguracion(configuracion.configuracionId).subscribe({
       next: (resp) => {
         this.notify.showSuccess(resp.message);
         this.cargarConfiguraciones(0, this.rows);
@@ -143,17 +128,7 @@ export class RuletaConfiguracionesComponent implements OnInit {
   }
 
   private crearConfiguracion(data: ConfiguracionRequest) {
-    const nuevaConfig: ConfiguracionResponse = {
-      ...data,
-      configuracionId: this.mockConfiguraciones.length > 0 ? Math.max(...this.mockConfiguraciones.map(c => c.configuracionId)) + 1 : 1,
-      categoriaNombre: 'Categoría Mock',
-      ruletaNombre: 'Ruleta Mock',
-      ruletaId: data.ruletaId ?? undefined,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    this.mockConfiguraciones.push(nuevaConfig);
-    of({ message: 'Configuración creada correctamente' }).subscribe({
+    this.configuracionService.crearConfiguracion(data).subscribe({
       next: (resp) => { this.postGuardar(resp.message); },
       error: (err) => { this.notify.showHttpError(err.message); },
     });
@@ -161,16 +136,7 @@ export class RuletaConfiguracionesComponent implements OnInit {
 
   private editarConfiguracion(data: ConfiguracionRequest) {
     if (!this.configuracionSeleccionada) return;
-    const index = this.mockConfiguraciones.findIndex(c => c.configuracionId === this.configuracionSeleccionada!.configuracionId);
-    if (index !== -1) {
-      this.mockConfiguraciones[index] = {
-        ...this.mockConfiguraciones[index],
-        ...data,
-        ruletaId: data.ruletaId ?? undefined,
-        updatedAt: new Date().toISOString()
-      };
-    }
-    of({ message: 'Configuración actualizada correctamente' }).subscribe({
+    this.configuracionService.actualizarConfiguracion(this.configuracionSeleccionada.configuracionId, data).subscribe({
       next: (resp) => { this.postGuardar(resp.message); },
       error: (err) => { this.notify.showHttpError(err.message); },
     });
@@ -180,14 +146,7 @@ export class RuletaConfiguracionesComponent implements OnInit {
     if (this.cargandoEstado.has(configuracion.configuracionId)) return;
     this.cargandoEstado.add(configuracion.configuracionId);
 
-    const index = this.mockConfiguraciones.findIndex(c => c.configuracionId === configuracion.configuracionId);
-    if (index !== -1) {
-        if (cambios.campo && cambios.valor !== undefined) {
-            (this.mockConfiguraciones[index] as any)[cambios.campo] = cambios.valor;
-        }
-    }
-
-    of({ message: mensaje, data: configuracion }).subscribe({
+    this.configuracionService.actualizarConfiguracionParcial(configuracion.configuracionId, cambios).subscribe({
       next: (resp) => {
         Object.assign(configuracion, resp.data);
         this.notify.showSuccess(resp.message || mensaje);

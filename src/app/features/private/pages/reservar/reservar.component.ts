@@ -18,6 +18,8 @@ import { ServicioService } from '../../../../core/services/catalogos/servicio.se
 import { BarberoService } from '../../../../core/services/gestion/barbero.service';
 import { ClienteService } from '../../../../core/services/gestion/cliente.service';
 import { ReservaService } from '../../../../core/services/operaciones/reserva.service';
+import { RecompensaService } from '../../../../core/services/ruleta/recompensa.service';
+import { EstadoRecompensa, RecompensaObtenida } from '../../../../core/models/ruleta/recompensa.model';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { MonedaPipe } from '../../../../shared/pipes/moneda.pipe';
@@ -108,6 +110,7 @@ export class ReservarComponent {
   private readonly clienteService = inject(ClienteService);
   private readonly servicioService = inject(ServicioService);
   private readonly reservaService = inject(ReservaService);
+  private readonly recompensaService = inject(RecompensaService);
   private readonly primeng = inject(PrimeNG);
 
   visible = model(false);
@@ -164,6 +167,15 @@ export class ReservarComponent {
     const q = normalizar(this.busquedaServicio());
     if (!q) return this.servicios();
     return this.servicios().filter((s) => normalizar(s.nombre ?? '').includes(q));
+  });
+
+  // ── Recompensas (solo modo cliente) ──
+  recompensasPendientes = signal<RecompensaObtenida[]>([]);
+  cargandoRecompensas = signal(false);
+  recompensasSeleccionadas = signal<number[]>([]);
+  recompensasElegidas = computed(() => {
+    const ids = this.recompensasSeleccionadas();
+    return this.recompensasPendientes().filter((r) => ids.includes(r.id));
   });
 
   citaForm = this.fb.group({
@@ -232,9 +244,11 @@ export class ReservarComponent {
     this.fechaCtrl.reset();
     this.fechaSel.set(null);
     this.horaSel.set(null);
+    this.recompensasSeleccionadas.set([]);
 
     if (!this.barberosCargados) this.cargarBarberos();
     this.cargarServicios();
+    if (!this.esAdmin()) this.cargarMisRecompensas();
   }
 
   cerrar(): void {
@@ -380,6 +394,36 @@ export class ReservarComponent {
     (event.target as HTMLImageElement).style.display = 'none';
   }
 
+  // ── Recompensas (modo cliente) ─────────────────────────────────────────────
+
+  private cargarMisRecompensas(): void {
+    this.cargandoRecompensas.set(true);
+    this.recompensaService
+      .obtenerMisRecompensas()
+      .pipe(finalize(() => this.cargandoRecompensas.set(false)))
+      .subscribe({
+        next: (res) => {
+          const lista = Array.isArray(res?.data) ? res.data : [];
+          const pendientes = lista.filter((r) => r.estado === EstadoRecompensa.PENDIENTE);
+          this.recompensasPendientes.set(pendientes);
+        },
+        error: () => {
+          this.recompensasPendientes.set([]);
+        },
+      });
+  }
+
+  toggleRecompensa(id: number): void {
+    const actual = this.recompensasSeleccionadas();
+    this.recompensasSeleccionadas.set(
+      actual.includes(id) ? actual.filter((item) => item !== id) : [...actual, id],
+    );
+  }
+
+  estaRecompensaSeleccionada(id: number): boolean {
+    return this.recompensasSeleccionadas().includes(id);
+  }
+
   // ── Fecha y hora ───────────────────────────────────────────────────────────
 
   onFechaSelect(fecha: Date | null): void {
@@ -465,6 +509,8 @@ export class ReservarComponent {
     const f = this.citaForm.getRawValue();
     const fechaHora = f.fechaHora as Date;
 
+    const recompensasAplicadas = !this.esAdmin() ? this.recompensasSeleccionadas() : [];
+
     const request: ReservaRequest = {
       clienteId: this.esAdmin() ? f.clienteId! : Number(this.tokenService.getUserId()),
       barberoId: f.barberoId!,
@@ -472,6 +518,7 @@ export class ReservarComponent {
       fecha: toIsoDate(fechaHora),
       horaInicio: toHora(fechaHora),
       observacion: f.notas ?? '',
+      ...(recompensasAplicadas.length > 0 ? { recompensasAplicadas } : {}),
     };
 
     this.guardando.set(true);

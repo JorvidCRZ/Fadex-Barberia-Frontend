@@ -141,7 +141,7 @@ export class ResultadoComponent implements AfterViewInit, OnInit {
   }
 
   private dibujarGraficoRostro(): void {
-    if (!this.resultado?.puntos_grafico) return;
+    if (!this.resultado?.puntos_grafico || !this.graficoCanvas) return;
 
     const canvas = this.graficoCanvas.nativeElement;
 

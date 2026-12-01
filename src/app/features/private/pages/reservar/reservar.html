@@ -257,6 +257,60 @@
             }
           </div>
 
+          <!-- Recompensas pendientes: solo en modo cliente -->
+          @if (!esAdmin() && (cargandoRecompensas() || recompensasPendientes().length > 0)) {
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <label class="text-sm font-semibold text-text-primary">
+                  <i class="pi pi-gift mr-1.5 text-brand-gold"></i>
+                  Aplicar recompensas disponibles
+                </label>
+                @if (recompensasSeleccionadas().length > 0) {
+                  <span class="text-xs font-medium text-brand-gold">
+                    {{ recompensasSeleccionadas().length }} seleccionada{{ recompensasSeleccionadas().length === 1 ? '' : 's' }}
+                  </span>
+                }
+              </div>
+
+              @if (cargandoRecompensas()) {
+                <div class="rounded-xl border border-ui-border bg-ui-card px-4 py-3 text-sm text-text-muted">
+                  <i class="pi pi-spin pi-spinner mr-2 text-brand-gold"></i>Cargando tus recompensas...
+                </div>
+              } @else {
+                <div class="grid gap-2.5 sm:grid-cols-2">
+                  @for (premio of recompensasPendientes(); track premio.id) {
+                    <button
+                      type="button"
+                      (click)="toggleRecompensa(premio.id)"
+                      class="flex items-start gap-3 rounded-xl border p-3 text-left transition-colors"
+                      [class]="estaRecompensaSeleccionada(premio.id)
+                        ? 'border-brand-gold bg-brand-gold/10'
+                        : 'border-ui-border bg-ui-card hover:border-brand-gold/50'">
+                      <div
+                        class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border"
+                        [class]="estaRecompensaSeleccionada(premio.id)
+                          ? 'border-brand-gold bg-brand-gold text-brand-black'
+                          : 'border-ui-border'">
+                        @if (estaRecompensaSeleccionada(premio.id)) {
+                          <i class="pi pi-check text-[10px]"></i>
+                        }
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="truncate text-sm font-semibold text-text-primary">{{ premio.itemNombre }}</div>
+                        <div class="mt-0.5 text-xs text-text-muted">Código: {{ premio.codigoCanje }}</div>
+                        @if (premio.fechaVencimiento) {
+                          <div class="mt-0.5 text-[11px] text-brand-gold/80">
+                            Vence: {{ premio.fechaVencimiento | dateHelper }}
+                          </div>
+                        }
+                      </div>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+
           <div>
             <div class="mb-2 flex items-center justify-between">
               <label class="text-sm font-semibold text-text-primary">Notas adicionales</label>
@@ -333,6 +387,19 @@
             <dt class="text-text-muted">Hora</dt>
             <dd class="font-medium text-text-primary">{{ citaForm.controls.fechaHora.value ? (citaForm.controls.fechaHora.value | date:'hh:mm a') : '—' }}</dd>
           </div>
+
+          @if (!esAdmin() && recompensasElegidas().length > 0) {
+            <div class="border-t border-ui-border-soft pt-3">
+              <dt class="mb-1.5 text-text-muted">Recompensas aplicadas</dt>
+              <dd class="flex flex-wrap gap-1.5">
+                @for (premio of recompensasElegidas(); track premio.id) {
+                  <span class="rounded-lg border border-brand-gold/30 bg-brand-gold/10 px-2 py-0.5 text-xs font-medium text-brand-gold">
+                    {{ premio.itemNombre }}
+                  </span>
+                }
+              </dd>
+            </div>
+          }
         </dl>
 
         <div class="mt-6 border-t border-ui-border-soft pt-4">

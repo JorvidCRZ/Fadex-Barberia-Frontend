@@ -6,4 +6,5 @@ export interface ReservaRequest {
   horaInicio: string;
   observacion?: string;
   esGratis?: boolean;
+  recompensasAplicadas?: number[];
 }

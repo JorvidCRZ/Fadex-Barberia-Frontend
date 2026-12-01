@@ -1,8 +1,13 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { FIDELIZACION_SEGMENTOS_MOCK } from '../../../../../core/config/fidelizacion-mock.config';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { of, switchMap } from 'rxjs';
+import { NotificationService } from '../../../../../core/services/common/notification.service';
+import { RuletaEngineService } from '../../../../../core/services/ruleta/engine.service';
+import { RuletaItemService } from '../../../../../core/services/ruleta/ruleta-item.service';
 import { FidelizacionTarjetaResponse } from '../../../../../core/models/fidelizacion/tarjeta.model';
 import { RecompensaObtenida } from '../../../../../core/models/ruleta/recompensa.model';
 import { RuletaSegmento } from '../../../../../core/models/ruleta/ruleta-grafico.model';
+import { PageResponse } from '../../../../../core/models/common/index.model';
+import { RuletaItemResponse, TipoPremio } from '../../../../../core/models/ruleta/ruleta-item.model';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
 import { RuletaGraficoComponent } from '../../../../../shared/components/ruleta/ruleta-grafico.component';
 
@@ -18,11 +23,9 @@ export class MiRuletaComponent implements OnInit, OnChanges {
   @Output() girado = new EventEmitter<RecompensaObtenida>();
   @ViewChild(RuletaGraficoComponent) ruletaGraficoRef?: RuletaGraficoComponent;
 
-  // Backend:
-  // private configuracionService = inject(ConfiguracionService);
-  // private ruletaItemService = inject(RuletaItemService);
-  // private ruletaEngineService = inject(RuletaEngineService);
-  // private notify = inject(NotificationService);
+  private ruletaEngineService = inject(RuletaEngineService);
+  private ruletaItemService = inject(RuletaItemService);
+  private notify = inject(NotificationService);
 
   musicaActiva = false;
   cargando = true;
@@ -49,46 +52,86 @@ export class MiRuletaComponent implements OnInit, OnChanges {
 
   /** Click en el botón de la ruleta gráfica (modoServidor) */
   onGirarSolicitado(): void {
-    // ⚠️ Ajusta 'tarjetaId' si el campo real en FidelizacionTarjetaResponse se llama distinto
-    // const tarjetaId = this.tarjeta.id;
+    if (!this.interactiva) {
+      this.ruletaGraficoRef?.cancelarGiro();
+      return;
+    }
 
-    const segmentoGanador = this.segmentos[Math.floor(Math.random() * this.segmentos.length)];
-    if (!segmentoGanador) return;
+    this.ruletaEngineService.girarTarjeta(this.tarjeta.id).subscribe({
+      next: (res) => {
+        const recompensa = res.data;
+        if (!recompensa) {
+          this.ruletaGraficoRef?.cancelarGiro();
+          this.notify.showError('No se recibió una recompensa válida del servidor.');
+          return;
+        }
 
-    const ahora = Date.now();
-    const recompensa: RecompensaObtenida = {
-      id: ahora,
-      giroId: ahora,
-      clienteId: this.tarjeta.clienteId,
-      clienteNombre: this.tarjeta.clienteNombreCompleto,
-      itemId: Number(segmentoGanador.id),
-      itemNombre: segmentoGanador.label,
-      itemImagen: segmentoGanador.imagen ?? '',
-      colorHex: '#c9a84c',
-      premioMayor: false,
-      estado: 'PENDIENTE' as RecompensaObtenida['estado'],
-      observacion: 'Premio generado en memoria',
-      codigoCanje: `FX-MOCK-${ahora}`,
-      fechaObtencion: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
-    };
+        const segmentoBase: RuletaSegmento =
+          this.segmentos.find((s) => Number(s.id) === recompensa.itemId) ?? {
+            id: recompensa.itemId,
+            label: recompensa.itemNombre,
+            imagen: recompensa.itemImagen ?? '',
+            color: recompensa.colorHex,
+            tipoPremio: TipoPremio.CUPON,
+            peso: 1,
+          };
 
-    this.ruletaGraficoRef?.girarHaciaResultado({ ...segmentoGanador, data: recompensa });
-    this.tarjeta.girosDisponibles = Math.max(0, this.tarjeta.girosDisponibles - 1);
-    this.girado.emit(recompensa);
-
-    // Backend: this.ruletaEngineService.girarTarjeta(this.tarjeta.id).subscribe({ ... });
+        this.ruletaGraficoRef?.girarHaciaResultado({ ...segmentoBase, data: recompensa });
+        this.tarjeta.girosDisponibles = Math.max(0, this.tarjeta.girosDisponibles - 1);
+        this.girado.emit(recompensa);
+      },
+      error: (err) => {
+        this.ruletaGraficoRef?.cancelarGiro();
+        this.notify.showHttpError(err, 'No se pudo girar la ruleta');
+      },
+    });
   }
 
   private cargar(): void {
     this.cargando = true;
     this.error = null;
+    this.segmentos = [];
 
-    this.ruletaNombre = 'Ruleta FadeX';
-    this.segmentos = FIDELIZACION_SEGMENTOS_MOCK.map((segmento) => ({ ...segmento }));
-    this.cargando = false;
-
-    // Backend:
-    // this.configuracionService.obtenerConfiguraciones(...).subscribe(...);
+    this.ruletaEngineService
+      .obtenerMiRuletaPorTarjeta(this.tarjeta.id)
+      .pipe(
+        switchMap((res) => {
+          const ruleta = res.data;
+          if (!ruleta?.ruletaId) {
+            this.ruletaNombre = '';
+            return of(null);
+          }
+          this.ruletaNombre = ruleta.nombre;
+          return this.ruletaItemService.obtenerItemsActivosPorRuleta(ruleta.ruletaId);
+        }),
+      )
+      .subscribe({
+        next: (itemsRes) => {
+          const rawData = itemsRes?.data as RuletaItemResponse[] | PageResponse<RuletaItemResponse> | undefined;
+          const items: RuletaItemResponse[] = Array.isArray(rawData)
+            ? rawData
+            : Array.isArray(rawData?.content)
+              ? rawData.content
+              : [];
+          this.segmentos = items
+            .filter((item) => item.activo)
+            .map((item) => ({
+              id: item.itemId,
+              label: item.nombre,
+              sublabel: item.descripcion ?? `${item.probabilidad}%`,
+              descripcion: item.descripcion,
+              tipoPremio: item.tipoPremio,
+              imagen: item.imagenUrl,
+              peso: item.probabilidad,
+              data: item,
+            }));
+          this.cargando = false;
+        },
+        error: (err) => {
+          this.error = 'No se pudo cargar la ruleta.';
+          this.cargando = false;
+          this.notify.showHttpError(err, 'Error al cargar la ruleta');
+        },
+      });
   }
 }

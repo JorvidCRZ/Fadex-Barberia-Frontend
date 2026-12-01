@@ -10,7 +10,6 @@ import { RecompensaTableComponent } from './recompensa-table/recompensa-table.co
 import { RecompensaCanjearFormComponent } from './recompensa-form/recompensa-form.component';
 import { RuletaItemService } from '@/app/core/services/ruleta/ruleta-item.service';
 import { FILTROS_RECOMPENSA } from '@/app/core/config/filtros.config';
-import { of } from 'rxjs';
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { ModalComponent } from '@/app/shared/components/modal/modal.component';
 
@@ -26,24 +25,6 @@ export class RecompensaComponent implements OnInit {
     private clienteService = inject(ClienteService);
     private itemService = inject(RuletaItemService);
     private recompensaService = inject(RecompensaService);
-
-    // Mock Data
-    private mockRecompensas: RecompensaObtenida[] = [
-        { id: 1, giroId: 100, clienteId: 101, clienteNombre: 'Juan Pérez', itemId: 10, itemNombre: 'Corte Gratis', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.PENDIENTE, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-CORTE-1001', createdAt: new Date().toISOString() },
-        { id: 2, giroId: 101, clienteId: 102, clienteNombre: 'María López', itemId: 11, itemNombre: 'Pomada Modeladora', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.CANJEADO, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-POMADA-1002', createdAt: new Date().toISOString() },
-        { id: 3, giroId: 102, clienteId: 101, clienteNombre: 'Juan Pérez', itemId: 12, itemNombre: 'Mascarilla Facial', itemImagen: '', colorHex: '#fff', premioMayor: false, estado: EstadoRecompensa.VENCIDO, observacion: '', fechaObtencion: new Date().toISOString(), codigoCanje: 'FX-MASCARILLA-1003', createdAt: new Date().toISOString() },
-    ];
-
-    private mockClientes = [
-        { clienteId: 101, persona: { nombre: 'Juan', apellido: 'Pérez' } },
-        { clienteId: 102, persona: { nombre: 'María', apellido: 'López' } },
-    ];
-
-    private mockItems = [
-        { itemId: 10, nombre: 'Corte Gratis' },
-        { itemId: 11, nombre: 'Pomada Modeladora' },
-        { itemId: 12, nombre: 'Mascarilla Facial' },
-    ];
 
     recompensas: RecompensaObtenida[] = [];
     cargado = false;
@@ -65,21 +46,7 @@ export class RecompensaComponent implements OnInit {
 
     cargarRecompensas(page: number, size: number): void {
         this.cargado = false;
-
-        let filtered = [...this.mockRecompensas];
-        if (this.filtro.clienteId) {
-            filtered = filtered.filter(r => r.clienteId === this.filtro.clienteId);
-        }
-        if (this.filtro.itemId) {
-            filtered = filtered.filter(r => r.itemId === this.filtro.itemId);
-        }
-        if (this.filtro.estado !== undefined) {
-            filtered = filtered.filter(r => r.estado === this.filtro.estado);
-        }
-
-        const content = filtered.slice(page * size, (page + 1) * size);
-
-        of({ data: { content, totalElements: filtered.length } }).subscribe({
+        this.recompensaService.obtenerRecompensas({ ...this.filtro, page, size }).subscribe({
             next: (resp) => {
                 this.recompensas = resp.data.content;
                 this.totalRecords = resp.data.totalElements;
@@ -125,21 +92,12 @@ export class RecompensaComponent implements OnInit {
     confirmarCanje(codigoCanje: string): void {
         const idActual = this.recompensaSeleccionada?.id ?? null;
 
-        of({ message: 'Recompensa canjeada correctamente' }).subscribe({
+        this.recompensaService.canjearRecompensa(codigoCanje).subscribe({
             next: (resp) => {
                 this.notify.showSuccess(resp.message);
                 this.cerrarCanjear();
                 this.recienCanjeadoId = idActual;
-                this.cd.detectChanges();
-
-                if (idActual !== null) {
-                    const rec = this.mockRecompensas.find(r => r.id === idActual);
-                    if (rec) rec.estado = EstadoRecompensa.CANJEADO;
-                }
-
-                setTimeout(() => {
-                    this.cargarRecompensas(0, this.rows);
-                }, 1500);
+                this.cargarRecompensas(0, this.rows);
 
                 setTimeout(() => (this.recienCanjeadoId = null), 1500);
             },
@@ -148,10 +106,7 @@ export class RecompensaComponent implements OnInit {
     }
 
     onCambiarEstado({ recompensa, nuevoEstado }: { recompensa: RecompensaObtenida; nuevoEstado: EstadoRecompensa }): void {
-        const rec = this.mockRecompensas.find(r => r.id === recompensa.id);
-        if (rec) rec.estado = nuevoEstado;
-
-        of({ message: 'Estado actualizado correctamente' }).subscribe({
+        this.recompensaService.cambiarEstado(recompensa.id, nuevoEstado).subscribe({
             next: (resp) => {
                 this.notify.showSuccess(resp.message);
                 this.cargarRecompensas(0, this.rows);
@@ -161,14 +116,22 @@ export class RecompensaComponent implements OnInit {
     }
 
     cargarFiltros() {
-        of({ data: { content: this.mockClientes } }).subscribe(resp => {
-            const opciones = resp.data.content.map(c => ({ label: c.persona.nombre + ' ' + c.persona.apellido, value: c.clienteId }));
-            this.filtrosFields = this.filtrosFields.map(f => f.key === 'clienteId' ? { ...f, options: opciones } : f);
+        this.clienteService.listar(0, 1000).subscribe({
+            next: resp => {
+                const opciones = resp.data.content.map(c => ({ label: c.persona.nombre + ' ' + c.persona.apellido, value: c.clienteId }));
+                this.filtrosFields = this.filtrosFields.map(f => f.key === 'clienteId' ? { ...f, options: opciones } : f);
+                this.cd.detectChanges();
+            },
+            error: err => this.notify.showHttpError(err.message),
         });
 
-        of({ data: { content: this.mockItems } }).subscribe(resp => {
-            const opciones = resp.data.content.map(i => ({ label: i.nombre, value: i.itemId }));
-            this.filtrosFields = this.filtrosFields.map(f => f.key === 'itemId' ? { ...f, options: opciones } : f);
+        this.itemService.obtenerItems({ page: 0, size: 1000 }).subscribe({
+            next: resp => {
+                const opciones = resp.data.content.map(i => ({ label: i.nombre, value: i.itemId }));
+                this.filtrosFields = this.filtrosFields.map(f => f.key === 'itemId' ? { ...f, options: opciones } : f);
+                this.cd.detectChanges();
+            },
+            error: err => this.notify.showHttpError(err.message),
         });
     }
 }

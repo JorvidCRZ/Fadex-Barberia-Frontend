@@ -28,6 +28,9 @@ export interface FidelizacionTarjetaFiltro {
     categoriaId?: number;
     activo?: boolean;
     cicloActivo?: boolean;
+    page?: number;
+    size?: number;
+    sort?: string;
 }
 
 export interface TarjetaPorCategoria {
