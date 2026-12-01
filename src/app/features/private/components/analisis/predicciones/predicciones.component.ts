@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AnalisisService, AnalisisIA } from '@/app/core/services/analisis/AnalisisIA.service';
 
@@ -11,6 +11,7 @@ import { AnalisisService, AnalisisIA } from '@/app/core/services/analisis/Analis
 })
 export class Predicciones implements OnInit {
   private analisisService = inject(AnalisisService);
+  private cdr = inject(ChangeDetectorRef);
 
   analisis: AnalisisIA | null = null;
   cargando = false;
@@ -24,15 +25,18 @@ export class Predicciones implements OnInit {
     this.cargando = true;
     this.error = '';
     this.analisis = null;
+    this.cdr.markForCheck();
 
     this.analisisService.getPredicciones().subscribe({
       next: (data: AnalisisIA) => {
         this.analisis = data;
         this.cargando = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.error = 'No se pudo conectar con el servidor.';
         this.cargando = false;
+        this.cdr.markForCheck();
       }
     });
   }
